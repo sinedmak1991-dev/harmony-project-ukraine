@@ -595,7 +595,7 @@ export default function App() {
                       alt={pillar.imageAlt}
                       placeholderPath={pillar.placeholderPath}
                       className="aspect-[4/3] w-full shrink-0 mt-auto"
-                      imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                      imgClassName="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                     />
                   </article>
                 </Reveal>
@@ -632,9 +632,9 @@ export default function App() {
                   <MediaFrame
                     src={MEDIA_ASSETS.natureDetail}
                     alt={content.impactSection.card1.imageAlt}
-                    placeholderPath="images/nature-detail.jpg"
+                    placeholderPath="images/impact-1.png"
                     className="aspect-[16/11] w-full shrink-0 mt-auto"
-                    imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                    imgClassName="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                   />
                 </article>
               </Reveal>
@@ -663,9 +663,9 @@ export default function App() {
                   <MediaFrame
                     src={MEDIA_ASSETS.wellbeing}
                     alt={content.impactSection.card2.imageAlt}
-                    placeholderPath="images/wellbeing.jpg"
-                    className="aspect-[16/11] w-full mt-auto"
-                    imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                    placeholderPath="images/impact-2.png"
+                    className="aspect-[16/11] w-full shrink-0 mt-auto"
+                    imgClassName="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                   />
                 </article>
               </Reveal>

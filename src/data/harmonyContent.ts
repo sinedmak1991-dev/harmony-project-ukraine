@@ -18,22 +18,22 @@ export const MEDIA_ASSETS = {
   heroCircle: withBase('src/assets/images/hero_outdoor_circle_1795338778632.jpg'),
 
   // ОПОРА 1 (Цінності)
-  pillar1: withBase('src/assets/images/pillar_values_flowers_1795338778491.jpg'),
+  pillar1: withBase('images/pillar-1.png'),
 
   // ОПОРА 2 (Запити)
-  pillar2: withBase('src/assets/images/pillar_enquiry_binoculars_1795338778299.jpg'),
+  pillar2: withBase('images/pillar-2.png'),
 
   // ОПОРА 3 (Принципи природи)
-  pillar3: withBase('src/assets/images/pillar_nature_principles_1795338777410.jpg'),
+  pillar3: withBase('images/pillar-3.png'),
 
   // ОПОРА 4 (Великі роботи)
-  pillar4: withBase('src/assets/images/pillar_great_works_1795338782561.jpg'),
+  pillar4: withBase('images/pillar-4.png'),
 
   // ВПЛИВ — КАРТКА 1 («Навчання, що зростає разом із дитиною»)
-  natureDetail: withBase('src/assets/images/impact_wellbeing_kids_1795338777905.jpg'),
+  natureDetail: withBase('images/impact-1.png'),
 
   // ВПЛИВ — КАРТКА 2 («Підтримуємо дітей України сьогодні»)
-  wellbeing: withBase('src/assets/images/impact_ukraine_nature_1795338778783.jpg'),
+  wellbeing: withBase('images/impact-2.png'),
 } as const;
 
 export interface NavItem {
@@ -422,7 +422,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           description:
             'Створюємо культуру поваги, довіри та відповідальності, що стає моральним орієнтиром для всієї шкільної родини.',
           image: MEDIA_ASSETS.pillar1,
-          placeholderPath: 'images/pillar-1.jpg',
+          placeholderPath: 'images/pillar-1.png',
           imageAlt: 'Дитина розглядає польові квіти на сонячному лузі',
           iconName: 'heart',
           badgeTone: 'bg-[#41B549]',
@@ -434,7 +434,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           description:
             'Замінюємо сухе заучування живим дослідженням: вчимося ставити сміливі запитання та шукати відповіді у реальному житті.',
           image: MEDIA_ASSETS.pillar2,
-          placeholderPath: 'images/pillar-2.jpg',
+          placeholderPath: 'images/pillar-2.png',
           imageAlt: 'Учні досліджують ліс із біноклями та польовим щоденником',
           iconName: 'compass',
           badgeTone: 'bg-[#35993D]',
@@ -446,7 +446,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           description:
             'Вивчаємо сім законів гармонії в природі, щоб розуміти взаємозв’язок усього живого та своє місце у світі.',
           image: MEDIA_ASSETS.pillar3,
-          placeholderPath: 'images/pillar-3.jpg',
+          placeholderPath: 'images/pillar-3.png',
           imageAlt: 'Учні викладають природні візерунки з шишок, папороті та соняшника',
           iconName: 'flower',
           badgeTone: 'bg-[#0D663D]',
@@ -458,7 +458,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           description:
             'Перетворюємо знання на дію: учні створюють якісні практичні проєкти, якими пишаються і діляться зі спільнотою.',
           image: MEDIA_ASSETS.pillar4,
-          placeholderPath: 'images/pillar-4.jpg',
+          placeholderPath: 'images/pillar-4.png',
           imageAlt: 'Вчителька та учні працюють над екологічною картою свого краю на природі',
           iconName: 'sparkles',
           badgeTone: 'bg-[#054E2E]',
@@ -885,7 +885,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           description:
             'We cultivate a shared culture of respect, trust, and responsibility that serves as a moral compass for the entire school community.',
           image: MEDIA_ASSETS.pillar1,
-          placeholderPath: 'images/pillar-1.jpg',
+          placeholderPath: 'images/pillar-1.png',
           imageAlt: 'A child closely observing wildflowers in a sunlit meadow',
           iconName: 'heart',
           badgeTone: 'bg-[#41B549]',
@@ -897,7 +897,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           description:
             'We replace passive memorisation with living enquiry, empowering students to ask bold questions and discover real-world answers.',
           image: MEDIA_ASSETS.pillar2,
-          placeholderPath: 'images/pillar-2.jpg',
+          placeholderPath: 'images/pillar-2.png',
           imageAlt: 'Students exploring a woodland with binoculars and a field journal',
           iconName: 'compass',
           badgeTone: 'bg-[#35993D]',
@@ -909,7 +909,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           description:
             'We explore the seven principles of harmony in Nature so learners understand the interdependence of all life and their place within it.',
           image: MEDIA_ASSETS.pillar3,
-          placeholderPath: 'images/pillar-3.jpg',
+          placeholderPath: 'images/pillar-3.png',
           imageAlt: 'Students arranging natural geometry patterns with pine cones, ferns, and a sunflower',
           iconName: 'flower',
           badgeTone: 'bg-[#0D663D]',
@@ -921,7 +921,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           description:
             'We turn knowledge into action: students create high-quality, purposeful projects they take pride in and share with their community.',
           image: MEDIA_ASSETS.pillar4,
-          placeholderPath: 'images/pillar-4.jpg',
+          placeholderPath: 'images/pillar-4.png',
           imageAlt: 'A teacher and students collaborating outdoors on a local ecological map',
           iconName: 'sparkles',
           badgeTone: 'bg-[#054E2E]',
