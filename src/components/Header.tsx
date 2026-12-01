@@ -128,9 +128,9 @@ export function Header({
           : 'bg-white/95 backdrop-blur-sm border-b border-[#E5ECE7]'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 lg:gap-4 h-[4.75rem] sm:h-20">
-          {/* Зона 1: Чистий векторний логотип The Harmony Project */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 xl:px-8">
+        <div className="flex items-center justify-between gap-2 xl:gap-3 h-[4.75rem] sm:h-20">
+          {/* Зона 1: Чистий логотип The Harmony Project */}
           <a
             href="#top"
             onClick={() => handleNavClick('')}
@@ -140,10 +140,10 @@ export function Header({
             <Logo variant="light" />
           </a>
 
-          {/* Зона 2: Однорядкова навігація у вигляді сучасних кнопок-капсул */}
+          {/* Зона 2: Однорядкова навігація у вигляді компактних кнопок-капсул */}
           <nav
             aria-label={content.header.navAriaLabel}
-            className="hidden lg:flex items-center gap-1 xl:gap-1.5 font-ui"
+            className="hidden min-[1140px]:flex items-center gap-1 xl:gap-1.5 font-ui"
           >
             {content.navItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -153,7 +153,7 @@ export function Header({
                   href={item.href}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleNavClick(item.id)}
-                  className={`font-ui inline-flex items-center justify-center rounded-full px-2.5 xl:px-3.5 py-2 text-[13.5px] xl:text-[14.5px] font-semibold tracking-tight whitespace-nowrap shrink-0 transition-all duration-200 ${
+                  className={`font-ui inline-flex items-center justify-center rounded-full px-3 xl:px-4 py-2 text-sm font-semibold tracking-tight whitespace-nowrap shrink-0 transition-all duration-200 ${
                     isActive
                       ? 'bg-[#41B549] border border-[#41B549] text-white shadow-sm'
                       : 'bg-[#F2F6F3] border border-[#DCE7DF] text-[#111111] hover:bg-[#E5F2E7] hover:border-[#41B549]/45 hover:-translate-y-0.5'
@@ -166,7 +166,7 @@ export function Header({
           </nav>
 
           {/* Зона 3: Єдиний перемикач мов UA | EN + CTA «Долучитися / Join Us» (desktop) + мобільне меню */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <LanguageSwitch
               lang={lang}
               onChangeLang={onChangeLang}
@@ -176,7 +176,7 @@ export function Header({
             <button
               type="button"
               onClick={onOpenJoinModal}
-              className="hidden lg:inline-flex items-center justify-center font-ui bg-[#41B549] hover:bg-[#35993D] text-white text-[14px] xl:text-[15px] font-semibold tracking-tight px-4 xl:px-5 py-2.5 rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] whitespace-nowrap shrink-0"
+              className="hidden min-[1140px]:inline-flex items-center justify-center font-ui bg-[#41B549] hover:bg-[#35993D] text-white text-sm font-semibold tracking-tight px-4 xl:px-5 py-2.5 rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] whitespace-nowrap shrink-0"
             >
               {content.header.joinButton}
             </button>
@@ -191,7 +191,7 @@ export function Header({
                   ? content.header.closeMenuAria
                   : content.header.openMenuAria
               }
-              className="inline-flex lg:hidden items-center justify-center w-11 h-11 rounded-full bg-[#F2F6F3] border border-[#DCE7DF] text-[#111111] hover:bg-[#E5F2E7] hover:border-[#41B549]/45 transition-all duration-200"
+              className="inline-flex min-[1140px]:hidden items-center justify-center w-11 h-11 rounded-full bg-[#F2F6F3] border border-[#DCE7DF] text-[#111111] hover:bg-[#E5F2E7] hover:border-[#41B549]/45 transition-all duration-200"
             >
               <span
                 className={`inline-flex transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -213,7 +213,7 @@ export function Header({
       <div
         id="mobile-navigation"
         aria-hidden={!mobileMenuOpen}
-        className={`lg:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`min-[1140px]:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileMenuOpen
             ? 'grid-rows-[1fr] opacity-100 pointer-events-auto'
             : 'grid-rows-[0fr] opacity-0 pointer-events-none'

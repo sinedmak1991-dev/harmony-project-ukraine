@@ -271,13 +271,24 @@ export interface SiteContent {
     emptyTitle: string;
     viewDocument: string;
   };
+  partnersSection: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    placeholderText: string;
+    ctaButton: string;
+  };
   contactsSection: {
     eyebrow: string;
     titleStart: string;
     titleHighlight: string;
     description: string;
     emailLabel: string;
+    emailValue: string;
+    emailHref: string;
     phoneLabel: string;
+    phoneValue: string;
+    phoneHref: string;
     locationLabel: string;
     locationValue: string;
     formTitle: string;
@@ -384,6 +395,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       { id: 'impact', label: 'Вплив', href: '#impact' },
       { id: 'news', label: 'Новини', href: '#news' },
       { id: 'about', label: 'Про нас', href: '#about' },
+      { id: 'partners', label: 'Партнери', href: '#partners' },
       { id: 'contacts', label: 'Контакти', href: '#contacts' },
     ],
     header: {
@@ -708,6 +720,14 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       emptyTitle: 'Офіційні документи організації скоро будуть опубліковані',
       viewDocument: 'Переглянути документ',
     },
+    partnersSection: {
+      eyebrow: 'Співпраця та підтримка',
+      title: 'Наші партнери',
+      description:
+        'Ми об’єднуємо зусилля з освітніми закладами, національними парками, природоохоронними організаціями та благодійними ініціативами задля розвитку освіти в гармонії з природою.',
+      placeholderText: 'Інформація про партнерів проєкту скоро з’явиться тут',
+      ctaButton: 'Стати партнером',
+    },
     contactsSection: {
       eyebrow: 'Зв’яжіться з нами',
       titleStart: 'Приєднайтеся до',
@@ -715,7 +735,11 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       description:
         'Освіта може бути силою добра у світі. Разом ми робимо це можливим. Напишіть нам, якщо ви представляєте школу, громаду або бажаєте підтримати проєкт.',
       emailLabel: 'Електронна пошта',
+      emailValue: 'theharmonyua@gmail.com',
+      emailHref: 'mailto:theharmonyua@gmail.com',
       phoneLabel: 'Телефон координатора',
+      phoneValue: '+38 (067) 737-19-19',
+      phoneHref: 'tel:+380677371919',
       locationLabel: 'Локація',
       locationValue: 'Україна / Велика Британія (міжнародна освітня ініціатива)',
       formTitle: 'Форма зворотного зв’язку',
@@ -847,6 +871,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       { id: 'impact', label: 'Impact', href: '#impact' },
       { id: 'news', label: 'News', href: '#news' },
       { id: 'about', label: 'About Us', href: '#about' },
+      { id: 'partners', label: 'Partners', href: '#partners' },
       { id: 'contacts', label: 'Contacts', href: '#contacts' },
     ],
     header: {
@@ -1177,6 +1202,14 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       emptyTitle: 'Official organization documents will be published soon',
       viewDocument: 'View Document',
     },
+    partnersSection: {
+      eyebrow: 'Collaboration & Support',
+      title: 'Our Partners',
+      description:
+        'We join forces with educational institutions, national parks, nature conservation organizations, and charitable initiatives to advance education in harmony with nature.',
+      placeholderText: 'Information about our project partners will appear here soon',
+      ctaButton: 'Become a Partner',
+    },
     contactsSection: {
       eyebrow: 'Get in touch',
       titleStart: 'Join',
@@ -1184,7 +1217,11 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       description:
         'Education can be a force for good in the world. Together we make it possible. Reach out if you represent a school, a community, or wish to support the initiative.',
       emailLabel: 'Email',
+      emailValue: 'theharmonyua@gmail.com',
+      emailHref: 'mailto:theharmonyua@gmail.com',
       phoneLabel: 'Coordinator phone',
+      phoneValue: '+38 (067) 737-19-19',
+      phoneHref: 'tel:+380677371919',
       locationLabel: 'Location',
       locationValue: 'Ukraine / United Kingdom (international educational initiative)',
       formTitle: 'Contact Form',

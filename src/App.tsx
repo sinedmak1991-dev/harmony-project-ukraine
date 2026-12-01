@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowRight,
   BookOpen,
+  Building2,
   CalendarDays,
   Check,
   CheckCircle2,
@@ -12,6 +13,7 @@ import {
   Flower2,
   Focus,
   Globe,
+  Handshake,
   Heart,
   HeartHandshake,
   Hexagon,
@@ -1352,10 +1354,70 @@ export default function App() {
           </div>
         </section>
 
-        {/* 7. КОНТАКТИ ТА ФОРМА ЗВОРОТНОГО ЗВ'ЯЗКУ */}
+        {/* 7. ПАРТНЕРИ */}
+        <section
+          id="partners"
+          className="py-16 sm:py-20 lg:py-24 bg-white border-t border-[#E5ECE7]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Reveal className="max-w-3xl mb-10 lg:mb-12">
+              <p className="text-xs sm:text-sm font-semibold text-[#41B549] mb-2">
+                {content.partnersSection.eyebrow}
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#111111] leading-tight">
+                {content.partnersSection.title}
+              </h2>
+              <p className="text-sm sm:text-base text-[#4A4A4A] mt-3 leading-relaxed text-justify hyphens-auto">
+                {content.partnersSection.description}
+              </p>
+            </Reveal>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+              {[0, 1, 2].map((slotIndex) => (
+                <Reveal
+                  key={slotIndex}
+                  delayMs={getStaggerDelay(slotIndex)}
+                  className="h-full"
+                >
+                  <div className="h-full min-h-[210px] rounded-3xl border border-dashed border-gray-300 bg-white/70 p-7 sm:p-8 flex flex-col items-center justify-center text-center transition-colors duration-200 hover:border-[#41B549]/60">
+                    <div className="w-12 h-12 rounded-2xl bg-[#EDF7EE] text-[#41B549] flex items-center justify-center mb-4">
+                      {slotIndex === 1 ? (
+                        <Building2 className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
+                      ) : (
+                        <Handshake className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
+                      )}
+                    </div>
+                    <p className="text-sm text-[#4A4A4A] leading-relaxed max-w-[260px]">
+                      {content.partnersSection.placeholderText}
+                    </p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal delayMs={300} className="mt-9 flex justify-center sm:justify-start">
+              <a
+                href="#contacts"
+                onClick={() => {
+                  handleSelectSection('contacts');
+                  setContactForm((prev) => ({ ...prev, topic: 'partnership' }));
+                }}
+                className="group font-ui inline-flex items-center gap-2 rounded-full bg-[#41B549] hover:bg-[#35993D] text-white text-sm sm:text-[15px] font-semibold tracking-tight px-6 py-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <span>{content.partnersSection.ctaButton}</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </a>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* 8. КОНТАКТИ ТА ФОРМА ЗВОРОТНОГО ЗВ'ЯЗКУ */}
         <section
           id="contacts"
-          className="py-16 sm:py-20 lg:py-24 bg-white border-t border-[#E5ECE7]"
+          className="py-16 sm:py-20 lg:py-24 bg-harmony-sand border-t border-[#E5ECE7]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -1387,10 +1449,10 @@ export default function App() {
                         {content.contactsSection.emailLabel}
                       </p>
                       <a
-                        href="mailto:info@harmonyproject.org.ua"
+                        href={content.contactsSection.emailHref}
                         className="font-medium text-harmony-heading hover:text-harmony-primary transition-colors"
                       >
-                        info@harmonyproject.org.ua
+                        {content.contactsSection.emailValue}
                       </a>
                     </div>
                   </div>
@@ -1404,10 +1466,10 @@ export default function App() {
                         {content.contactsSection.phoneLabel}
                       </p>
                       <a
-                        href="tel:+380000000000"
+                        href={content.contactsSection.phoneHref}
                         className="font-medium text-harmony-heading hover:text-harmony-primary transition-colors tabular-nums"
                       >
-                        +38 (0XX) XXX-XX-XX
+                        {content.contactsSection.phoneValue}
                       </a>
                     </div>
                   </div>
@@ -1720,6 +1782,22 @@ export default function App() {
                 <p className="text-sm text-white/85 max-w-md leading-relaxed text-justify hyphens-auto">
                   {content.footer.description}
                 </p>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm">
+                  <a
+                    href={content.contactsSection.emailHref}
+                    className="inline-flex items-center gap-2 text-white/90 hover:text-[#86EFAC] transition-colors"
+                  >
+                    <Mail className="w-4 h-4 text-[#86EFAC] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                    <span>{content.contactsSection.emailValue}</span>
+                  </a>
+                  <a
+                    href={content.contactsSection.phoneHref}
+                    className="inline-flex items-center gap-2 text-white/90 hover:text-[#86EFAC] transition-colors tabular-nums"
+                  >
+                    <Phone className="w-4 h-4 text-[#86EFAC] shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                    <span>{content.contactsSection.phoneValue}</span>
+                  </a>
+                </div>
               </div>
 
               <div className="md:col-span-6">
