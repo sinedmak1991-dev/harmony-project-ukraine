@@ -143,7 +143,7 @@ export function Header({
           {/* Зона 2: Однорядкова навігація у вигляді сучасних кнопок-капсул */}
           <nav
             aria-label={content.header.navAriaLabel}
-            className="hidden lg:flex items-center gap-1.5 xl:gap-2 font-ui"
+            className="hidden lg:flex items-center gap-1 xl:gap-1.5 font-ui"
           >
             {content.navItems.map((item) => {
               const isActive = activeSection === item.id;
@@ -153,7 +153,7 @@ export function Header({
                   href={item.href}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleNavClick(item.id)}
-                  className={`font-ui inline-flex items-center justify-center rounded-full px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-semibold tracking-tight whitespace-nowrap shrink-0 transition-all duration-200 ${
+                  className={`font-ui inline-flex items-center justify-center rounded-full px-2.5 xl:px-3.5 py-2 text-[13.5px] xl:text-[14.5px] font-semibold tracking-tight whitespace-nowrap shrink-0 transition-all duration-200 ${
                     isActive
                       ? 'bg-[#41B549] border border-[#41B549] text-white shadow-sm'
                       : 'bg-[#F2F6F3] border border-[#DCE7DF] text-[#111111] hover:bg-[#E5F2E7] hover:border-[#41B549]/45 hover:-translate-y-0.5'

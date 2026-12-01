@@ -131,6 +131,24 @@ export interface LocalizedNewsArticle {
   highlight?: string;
 }
 
+/** Офіційний документ організації з Google Таблиці */
+export interface OrganizationDocument {
+  id: string | number;
+  title: string;
+  titleEn?: string;
+  description: string;
+  descriptionEn?: string;
+  url: string;
+}
+
+/** Локалізоване представлення документа для поточної мови */
+export interface LocalizedDocument {
+  id: string | number;
+  title: string;
+  description: string;
+  url: string;
+}
+
 export interface SiteContent {
   pageTitle: string;
   skipToContent: string;
@@ -244,6 +262,15 @@ export interface SiteContent {
       contactCta: string;
     };
   };
+  aboutSection: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    documentsTitle: string;
+    loadingText: string;
+    emptyTitle: string;
+    viewDocument: string;
+  };
   contactsSection: {
     eyebrow: string;
     titleStart: string;
@@ -356,6 +383,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       { id: 'schools', label: 'Для шкіл в Україні', href: '#schools' },
       { id: 'impact', label: 'Вплив', href: '#impact' },
       { id: 'news', label: 'Новини', href: '#news' },
+      { id: 'about', label: 'Про нас', href: '#about' },
       { id: 'contacts', label: 'Контакти', href: '#contacts' },
     ],
     header: {
@@ -670,6 +698,16 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
         contactCta: 'Зв’язатися з командою',
       },
     },
+    aboutSection: {
+      eyebrow: 'Про організацію та прозорість',
+      title: 'Про нас',
+      description:
+        'Громадська організація «Проєкт «Гармонія»» впроваджує в Україні міжнародний освітній підхід The Harmony Project. Ми об’єднуємо педагогів, школи, природоохоронні установи та партнерів задля розвитку екологічної освіти, добробуту дітей і сталого майбутнього, дотримуючись принципів відкритості та прозорості.',
+      documentsTitle: 'Офіційні документи організації',
+      loadingText: 'Завантаження документів...',
+      emptyTitle: 'Офіційні документи організації скоро будуть опубліковані',
+      viewDocument: 'Переглянути документ',
+    },
     contactsSection: {
       eyebrow: 'Зв’яжіться з нами',
       titleStart: 'Приєднайтеся до',
@@ -808,6 +846,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       { id: 'schools', label: 'For Schools in Ukraine', href: '#schools' },
       { id: 'impact', label: 'Impact', href: '#impact' },
       { id: 'news', label: 'News', href: '#news' },
+      { id: 'about', label: 'About Us', href: '#about' },
       { id: 'contacts', label: 'Contacts', href: '#contacts' },
     ],
     header: {
@@ -1127,6 +1166,16 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
         next: 'Next',
         contactCta: 'Contact our team',
       },
+    },
+    aboutSection: {
+      eyebrow: 'About the Organization & Transparency',
+      title: 'About Us',
+      description:
+        "The Harmony Project NGO brings the international educational approach of The Harmony Project to Ukraine. We unite educators, schools, nature conservation institutions, and partners to advance ecological education, children's wellbeing, and a sustainable future with openness and transparency.",
+      documentsTitle: 'Official Organization Documents',
+      loadingText: 'Loading documents...',
+      emptyTitle: 'Official organization documents will be published soon',
+      viewDocument: 'View Document',
     },
     contactsSection: {
       eyebrow: 'Get in touch',

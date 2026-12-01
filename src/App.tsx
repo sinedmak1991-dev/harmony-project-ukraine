@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Compass,
+  FileText,
   Flower2,
   Focus,
   Globe,
@@ -47,11 +48,13 @@ import {
   MEDIA_ASSETS,
   type NewsArticle,
   type NewsCategory,
+  type OrganizationDocument,
   SITE_CONTENT,
   type TripDetailCard,
 } from './data/harmonyContent';
 import {
-  fetchNewsFromSheet,
+  fetchSheetContent,
+  localizeDocument,
   localizeNewsArticle,
   submitContactToSheet,
 } from './services/googleSheetsApi';
@@ -172,6 +175,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<string>('');
   const scrollLockUntilRef = useRef<number>(0);
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
+  const [documents, setDocuments] = useState<OrganizationDocument[]>([]);
   const [isLoadingNews, setIsLoadingNews] = useState<boolean>(true);
   const [selectedNewsId, setSelectedNewsId] = useState<string | number | null>(null);
   const [activeCategory, setActiveCategory] = useState<NewsCategory>(
@@ -221,19 +225,23 @@ export default function App() {
     scrollLockUntilRef.current = Date.now() + 750;
   }, []);
 
-  // Динамічне завантаження новин виключно з Google Таблиці
+  // Динамічне завантаження новин та офіційних документів за один GET-запит із Google Таблиці
   useEffect(() => {
     const controller = new AbortController();
 
-    async function loadNews() {
+    async function loadSheetData() {
       try {
-        const fetched = await fetchNewsFromSheet(controller.signal);
+        const { news, documents: fetchedDocs } = await fetchSheetContent(
+          controller.signal
+        );
         if (!controller.signal.aborted) {
-          setNewsArticles(fetched);
+          setNewsArticles(news);
+          setDocuments(fetchedDocs);
         }
       } catch {
         if (!controller.signal.aborted) {
           setNewsArticles([]);
+          setDocuments([]);
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -242,7 +250,7 @@ export default function App() {
       }
     }
 
-    loadNews();
+    loadSheetData();
     return () => controller.abort();
   }, []);
 
@@ -341,6 +349,12 @@ export default function App() {
   const localizedNews = useMemo(
     () => newsArticles.map((article) => localizeNewsArticle(article, lang)),
     [newsArticles, lang]
+  );
+
+  // Локалізований масив документів організації для поточної мови (із fallback на українську)
+  const localizedDocuments = useMemo(
+    () => documents.map((doc) => localizeDocument(doc, lang)),
+    [documents, lang]
   );
 
   const selectedNews = useMemo(
@@ -1224,10 +1238,124 @@ export default function App() {
           </div>
         </section>
 
-        {/* 6. КОНТАКТИ ТА ФОРМА ЗВОРОТНОГО ЗВ'ЯЗКУ */}
+        {/* 6. ПРО НАС ТА ОФІЦІЙНІ ДОКУМЕНТИ */}
+        <section
+          id="about"
+          className="py-16 sm:py-20 lg:py-24 bg-harmony-sand border-t border-[#E5ECE7]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Reveal className="max-w-3xl mb-10 lg:mb-12">
+              <p className="text-xs sm:text-sm font-semibold text-[#41B549] mb-2">
+                {content.aboutSection.eyebrow}
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-harmony-heading leading-tight">
+                {content.aboutSection.title}
+              </h2>
+              <p className="text-sm sm:text-base text-harmony-ink mt-3 leading-relaxed text-justify hyphens-auto">
+                {content.aboutSection.description}
+              </p>
+            </Reveal>
+
+            <div className="space-y-6">
+              <Reveal>
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-harmony-heading">
+                  {content.aboutSection.documentsTitle}
+                </h3>
+              </Reveal>
+
+              {isLoadingNews ? (
+                <div role="status" aria-live="polite" className="space-y-6">
+                  <div className="inline-flex items-center gap-2.5 text-sm font-medium text-harmony-heading bg-white border border-[#DCE7DF] px-4 py-2 rounded-full">
+                    <Loader2
+                      className="w-4 h-4 text-harmony-primary animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>{content.aboutSection.loadingText}</span>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {[0, 1, 2].map((skeleton) => (
+                      <div
+                        key={skeleton}
+                        aria-hidden="true"
+                        className="bg-white rounded-3xl border border-[#E5ECE7] p-6 sm:p-7 animate-pulse space-y-4"
+                      >
+                        <div className="w-11 h-11 rounded-2xl bg-harmony-sage/80" />
+                        <div className="h-5 w-3/4 bg-harmony-sand rounded-lg" />
+                        <div className="space-y-2">
+                          <div className="h-3.5 w-full bg-harmony-sand/70 rounded" />
+                          <div className="h-3.5 w-5/6 bg-harmony-sand/70 rounded" />
+                        </div>
+                        <div className="pt-4 border-t border-[#E5ECE7]">
+                          <div className="h-4 w-40 bg-harmony-sand rounded" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : localizedDocuments.length === 0 ? (
+                <Reveal>
+                  <div className="max-w-2xl rounded-3xl bg-white border border-[#E5ECE7] px-6 sm:px-8 py-7 sm:py-8 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-[0_10px_30px_-24px_rgba(5,78,46,0.12)]">
+                    <div className="w-12 h-12 rounded-2xl bg-[#EDF7EE] text-[#41B549] flex items-center justify-center shrink-0">
+                      <FileText className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
+                    </div>
+                    <p className="text-sm sm:text-base font-medium text-harmony-heading leading-relaxed">
+                      {content.aboutSection.emptyTitle}
+                    </p>
+                  </div>
+                </Reveal>
+              ) : (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                  {localizedDocuments.map((doc, index) => (
+                    <Reveal
+                      key={`${lang}-${doc.id}`}
+                      delayMs={getStaggerDelay(index)}
+                      className="h-full"
+                    >
+                      <article className="group h-full bg-white rounded-3xl border border-[#E5ECE7] p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-18px_rgba(5,78,46,0.16)] hover:border-harmony-emerald/50">
+                        <div>
+                          <div className="w-11 h-11 rounded-2xl bg-[#EDF7EE] text-[#41B549] flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-105">
+                            <FileText className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
+                          </div>
+
+                          <h4 className="font-serif text-lg sm:text-xl font-bold text-harmony-heading leading-snug mb-2.5 group-hover:text-harmony-primary transition-colors">
+                            {doc.title}
+                          </h4>
+
+                          {doc.description && (
+                            <p className="text-sm text-harmony-ink leading-relaxed text-justify hyphens-auto">
+                              {doc.description}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="pt-5 mt-5 border-t border-[#E5ECE7]">
+                          <a
+                            href={doc.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-ui inline-flex items-center gap-1.5 text-sm font-semibold text-[#41B549] hover:text-[#35993D] transition-colors"
+                          >
+                            <span>{content.aboutSection.viewDocument}</span>
+                            <ArrowRight
+                              className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </div>
+                      </article>
+                    </Reveal>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. КОНТАКТИ ТА ФОРМА ЗВОРОТНОГО ЗВ'ЯЗКУ */}
         <section
           id="contacts"
-          className="py-16 sm:py-20 lg:py-24 bg-harmony-sand border-t border-[#E5ECE7]"
+          className="py-16 sm:py-20 lg:py-24 bg-white border-t border-[#E5ECE7]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -1251,7 +1379,7 @@ export default function App() {
 
                 <div className="space-y-4 pt-2">
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-full bg-white text-[#41B549] border border-[#DCE7DF] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-full bg-[#EDF7EE] text-[#41B549] flex items-center justify-center shrink-0">
                       <Mail className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
                     </div>
                     <div>
@@ -1268,7 +1396,7 @@ export default function App() {
                   </div>
 
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-full bg-white text-[#41B549] border border-[#DCE7DF] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-full bg-[#EDF7EE] text-[#41B549] flex items-center justify-center shrink-0">
                       <Phone className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
                     </div>
                     <div>
@@ -1285,7 +1413,7 @@ export default function App() {
                   </div>
 
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-full bg-white text-[#41B549] border border-[#DCE7DF] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-full bg-[#EDF7EE] text-[#41B549] flex items-center justify-center shrink-0">
                       <MapPin className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
                     </div>
                     <div>

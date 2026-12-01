@@ -1,7 +1,9 @@
 import type {
   Language,
+  LocalizedDocument,
   LocalizedNewsArticle,
   NewsArticle,
+  OrganizationDocument,
 } from '../data/harmonyContent';
 
 export const GOOGLE_SCRIPT_URL =
@@ -25,10 +27,26 @@ interface RawSheetNewsItem {
   status?: string;
 }
 
-interface SheetNewsResponse {
+interface RawSheetDocumentItem {
+  id?: string | number;
+  title?: string;
+  title_en?: string;
+  description?: string;
+  description_en?: string;
+  url?: string;
+  status?: string;
+}
+
+interface SheetContentResponse {
   status?: string;
   data?: RawSheetNewsItem[];
+  documents?: RawSheetDocumentItem[];
   message?: string;
+}
+
+export interface SheetContentResult {
+  news: NewsArticle[];
+  documents: OrganizationDocument[];
 }
 
 export interface ContactSubmissionPayload {
@@ -249,11 +267,74 @@ export function localizeNewsArticle(
   };
 }
 
+function sanitizeDocumentUrl(rawUrl: unknown): string {
+  if (typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+
+  // Дозволяємо лише безпечні http(s) або відносні шляхи
+  if (/^(https?:\/\/|\.\/|\/)/i.test(trimmed)) {
+    return trimmed;
+  }
+
+  return '';
+}
+
+function normalizeDocumentItem(
+  raw: RawSheetDocumentItem,
+  index: number
+): OrganizationDocument | null {
+  if (typeof raw.status === 'string' && raw.status.trim()) {
+    if (raw.status.trim().toLowerCase() !== 'опубліковано') {
+      return null;
+    }
+  }
+
+  const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+  const titleEn = typeof raw.title_en === 'string' ? raw.title_en.trim() : '';
+  if (!title && !titleEn) return null;
+
+  const url = sanitizeDocumentUrl(raw.url);
+  if (!url) return null;
+
+  const description = typeof raw.description === 'string' ? raw.description.trim() : '';
+  const descriptionEn =
+    typeof raw.description_en === 'string' ? raw.description_en.trim() : '';
+
+  return {
+    id: raw.id !== undefined && raw.id !== '' ? raw.id : `doc-${index}`,
+    title: title || titleEn,
+    titleEn: titleEn || undefined,
+    description,
+    descriptionEn: descriptionEn || undefined,
+    url,
+  };
+}
+
 /**
- * Завантажує список опублікованих новин із Google Таблиці через Google Apps Script Web App.
- * Повертає нормалізований масив NewsArticle (може бути порожнім, якщо опублікованих новин немає).
+ * Повертає локалізовану версію документа організації для обраної мови.
+ * Якщо англійські поля порожні — плавно повертає український оригінал.
  */
-export async function fetchNewsFromSheet(signal?: AbortSignal): Promise<NewsArticle[]> {
+export function localizeDocument(
+  doc: OrganizationDocument,
+  lang: Language
+): LocalizedDocument {
+  const isEn = lang === 'en';
+  return {
+    id: doc.id,
+    title: isEn && doc.titleEn ? doc.titleEn : doc.title,
+    description: isEn && doc.descriptionEn ? doc.descriptionEn : doc.description,
+    url: doc.url,
+  };
+}
+
+/**
+ * Завантажує новини та офіційні документи організації за один GET-запит
+ * до Google Apps Script Web App.
+ */
+export async function fetchSheetContent(
+  signal?: AbortSignal
+): Promise<SheetContentResult> {
   const response = await fetch(GOOGLE_SCRIPT_URL, {
     method: 'GET',
     redirect: 'follow',
@@ -264,14 +345,32 @@ export async function fetchNewsFromSheet(signal?: AbortSignal): Promise<NewsArti
     throw new Error(`HTTP ${response.status}`);
   }
 
-  const json = (await response.json()) as SheetNewsResponse;
-  if (json.status !== 'success' || !Array.isArray(json.data)) {
-    return [];
+  const json = (await response.json()) as SheetContentResponse;
+  if (json.status !== 'success') {
+    return { news: [], documents: [] };
   }
 
-  return json.data
-    .map((item, idx) => normalizeNewsItem(item, idx))
-    .filter((item): item is NewsArticle => item !== null);
+  const news = Array.isArray(json.data)
+    ? json.data
+        .map((item, idx) => normalizeNewsItem(item, idx))
+        .filter((item): item is NewsArticle => item !== null)
+    : [];
+
+  const documents = Array.isArray(json.documents)
+    ? json.documents
+        .map((item, idx) => normalizeDocumentItem(item, idx))
+        .filter((item): item is OrganizationDocument => item !== null)
+    : [];
+
+  return { news, documents };
+}
+
+/**
+ * Завантажує список опублікованих новин із Google Таблиці через Google Apps Script Web App.
+ */
+export async function fetchNewsFromSheet(signal?: AbortSignal): Promise<NewsArticle[]> {
+  const { news } = await fetchSheetContent(signal);
+  return news;
 }
 
 /**
