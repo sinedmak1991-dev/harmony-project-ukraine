@@ -118,7 +118,7 @@ export function NewsModal({
 
         {/* Текст статті */}
         <div className="p-6 sm:p-8 lg:p-10">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#22A06B] mb-3 pr-10">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#41B549] mb-3 pr-10">
             <span>{renderedArticle.category}</span>
             {renderedArticle.date && (
               <>
@@ -152,18 +152,18 @@ export function NewsModal({
           </div>
 
           {renderedArticle.highlight && (
-            <div className="mt-6 p-5 rounded-2xl bg-harmony-sage/85 border border-emerald-900/10 text-sm text-harmony-heading leading-relaxed text-justify hyphens-auto">
+            <div className="mt-6 p-5 rounded-2xl bg-harmony-sage border border-[#DCE7DF] text-sm text-harmony-heading leading-relaxed text-justify hyphens-auto">
               {renderedArticle.highlight}
             </div>
           )}
 
-          <div className="mt-8 pt-6 border-t border-emerald-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mt-8 pt-6 border-t border-[#E5ECE7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               {prevArticle && (
                 <button
                   type="button"
                   onClick={() => onSelectArticle(prevArticle.id)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-harmony-ink hover:text-harmony-heading px-3.5 py-2 rounded-full border border-emerald-900/15 hover:bg-harmony-cream transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-harmony-ink hover:text-harmony-heading px-3.5 py-2 rounded-full border border-[#DCE7DF] hover:bg-harmony-sand transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   {labels.prev}
@@ -173,7 +173,7 @@ export function NewsModal({
                 <button
                   type="button"
                   onClick={() => onSelectArticle(nextArticle.id)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-harmony-ink hover:text-harmony-heading px-3.5 py-2 rounded-full border border-emerald-900/15 hover:bg-harmony-cream transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-harmony-ink hover:text-harmony-heading px-3.5 py-2 rounded-full border border-[#DCE7DF] hover:bg-harmony-sand transition-colors"
                 >
                   {labels.next}
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

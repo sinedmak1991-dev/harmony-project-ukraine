@@ -78,6 +78,16 @@ export interface SchoolStep {
   description: string;
 }
 
+export interface TripDetailCard {
+  id: 'timing' | 'career' | 'flexibility' | 'meditation';
+  title: string;
+  intro: string;
+  listTitle?: string;
+  items: string[];
+  highlight?: string;
+  summary?: string;
+}
+
 export interface HarmonyPrincipleItem {
   label: string;
   iconName: 'link' | 'cycle' | 'flower' | 'leaf' | 'heart' | 'geometry' | 'unity';
@@ -185,6 +195,25 @@ export interface SiteContent {
     benefits: WellbeingBenefit[];
     highlightBold: string;
     highlightRest: string;
+  };
+  tripsSection: {
+    eyebrow: string;
+    title: string;
+    introParagraphs: string[];
+    activitiesCard: {
+      title: string;
+      items: string[];
+    };
+    themesCard: {
+      title: string;
+      subtitle: string;
+      items: string[];
+    };
+    detailCards: TripDetailCard[];
+    ctaBar: {
+      text: string;
+      button: string;
+    };
   };
   stepsSection: {
     title: string;
@@ -368,7 +397,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           placeholderPath: 'images/pillar-1.jpg',
           imageAlt: 'Дитина розглядає польові квіти на сонячному лузі',
           iconName: 'heart',
-          badgeTone: 'bg-[#22A06B]',
+          badgeTone: 'bg-[#41B549]',
         },
         {
           number: '2',
@@ -380,7 +409,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           placeholderPath: 'images/pillar-2.jpg',
           imageAlt: 'Учні досліджують ліс із біноклями та польовим щоденником',
           iconName: 'compass',
-          badgeTone: 'bg-[#1A7F56]',
+          badgeTone: 'bg-[#35993D]',
         },
         {
           number: '3',
@@ -392,7 +421,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           placeholderPath: 'images/pillar-3.jpg',
           imageAlt: 'Учні викладають природні візерунки з шишок, папороті та соняшника',
           iconName: 'flower',
-          badgeTone: 'bg-[#2E9E6B]',
+          badgeTone: 'bg-[#0D663D]',
         },
         {
           number: '4',
@@ -404,7 +433,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           placeholderPath: 'images/pillar-4.jpg',
           imageAlt: 'Вчителька та учні працюють над екологічною картою свого краю на природі',
           iconName: 'sparkles',
-          badgeTone: 'bg-[#1D5B57]',
+          badgeTone: 'bg-[#054E2E]',
         },
       ],
     },
@@ -502,6 +531,85 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       highlightBold: 'Психологічний добробут і стійкість',
       highlightRest:
         '— ключовий пріоритет Проєкту «Гармонія», особливо важливий для українських дітей і педагогів сьогодні.',
+    },
+    tripsSection: {
+      eyebrow: 'Виїзне навчання та практика',
+      title: 'Організація подорожей та формат участі',
+      introParagraphs: [
+        'Поїздки в межах проєкту The Harmony Project можуть відбуватися протягом усього року. Ми прагнемо бути максимально гнучкими та підлаштовуватися під зручний для закладів освіти час. Саме тому подорожі організовуються весною, влітку, восени або взимку — залежно від запиту школи та освітніх цілей.',
+        'Зазвичай ми заздалегідь співпрацюємо з національними парками, природоохоронними територіями та екофермами. Вони пропонують теми й можливості, які є найбільш актуальними в конкретний сезон.',
+      ],
+      activitiesCard: {
+        title: 'Природничі та екологічні активності',
+        items: [
+          'Дослідження рідкісних рослин, ґрунтів і тваринного світу',
+          'Знайомство з практиками сортування відходів',
+          'Елементи бушкрафтингу',
+          'Інші природничі та екологічні активності',
+        ],
+      },
+      themesCard: {
+        title: 'Різноманітна тематика поїздок',
+        subtitle: 'Тематика кожної подорожі формується індивідуально і залежить від:',
+        items: [
+          'Розташування школи',
+          'Доступних природних об’єктів',
+          'Сезонних особливостей природи',
+        ],
+      },
+      detailCards: [
+        {
+          id: 'timing',
+          title: 'Оптимальний час для поїздок',
+          intro:
+            'З досвіду, для багатьох закладів освіти найбільш зручним періодом є канікули, практичні або проєктні тижні — у цей час учні можуть повноцінно зануритися у виїзне навчання.',
+          listTitle: 'Школа пропонує бажані дати, а ми:',
+          items: [
+            'підбираємо актуальні локації',
+            'пропонуємо теми',
+            'допомагаємо організувати поїздку «під ключ»',
+          ],
+        },
+        {
+          id: 'career',
+          title: 'Профорієнтаційна цінність',
+          intro:
+            'Для учнів 9–11 класів такі подорожі мають додаткову цінність як елемент профорієнтації. Під час поїздок учні:',
+          items: [
+            'знайомляться з екологами та дослідниками',
+            'дізнаються про природоохоронну діяльність',
+            'відкривають для себе сучасні екологічні професії',
+          ],
+          highlight:
+            'Для багатьох це стає важливим кроком у виборі майбутнього професійного шляху.',
+        },
+        {
+          id: 'flexibility',
+          title: 'Гнучкість формату',
+          intro: 'Формат і зміст кожної подорожі:',
+          items: [
+            'визначається темою',
+            'адаптується під освітні цілі закладу',
+            'формується спільно з партнерами',
+          ],
+          summary:
+            'Ми відкриті до діалогу і завжди готові разом знайти найкраще рішення для ваших учнів.',
+        },
+        {
+          id: 'meditation',
+          title: 'Ознайомлення з Трансцендентальною Медитацією',
+          intro: 'Знайомство з технікою Трансцендентальної Медитації відбувається через:',
+          items: [
+            'вступні лекції в закладах освіти',
+            'зустрічі з сертифікованим викладачем',
+            'відповіді на запитання учнів та педагогів',
+          ],
+        },
+      ],
+      ctaBar: {
+        text: 'Будемо раді продовжити діалог і разом підібрати формат, який буде найбільш цікавий та корисний вашим учням.',
+        button: 'Обговорити формат поїздки',
+      },
     },
     stepsSection: {
       title: 'Ваш шлях упровадження',
@@ -741,7 +849,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           placeholderPath: 'images/pillar-1.jpg',
           imageAlt: 'A child closely observing wildflowers in a sunlit meadow',
           iconName: 'heart',
-          badgeTone: 'bg-[#22A06B]',
+          badgeTone: 'bg-[#41B549]',
         },
         {
           number: '2',
@@ -753,7 +861,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           placeholderPath: 'images/pillar-2.jpg',
           imageAlt: 'Students exploring a woodland with binoculars and a field journal',
           iconName: 'compass',
-          badgeTone: 'bg-[#1A7F56]',
+          badgeTone: 'bg-[#35993D]',
         },
         {
           number: '3',
@@ -765,7 +873,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           placeholderPath: 'images/pillar-3.jpg',
           imageAlt: 'Students arranging natural geometry patterns with pine cones, ferns, and a sunflower',
           iconName: 'flower',
-          badgeTone: 'bg-[#2E9E6B]',
+          badgeTone: 'bg-[#0D663D]',
         },
         {
           number: '4',
@@ -777,7 +885,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
           placeholderPath: 'images/pillar-4.jpg',
           imageAlt: 'A teacher and students collaborating outdoors on a local ecological map',
           iconName: 'sparkles',
-          badgeTone: 'bg-[#1D5B57]',
+          badgeTone: 'bg-[#054E2E]',
         },
       ],
     },
@@ -875,6 +983,86 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       highlightBold: 'Psychological wellbeing and resilience',
       highlightRest:
         'are at the heart of The Harmony Project — especially vital for Ukrainian children and educators today.',
+    },
+    tripsSection: {
+      eyebrow: 'Outdoor Learning & Field Trips',
+      title: 'Organizing Educational Trips & Participation Format',
+      introParagraphs: [
+        "Trips within The Harmony Project can take place throughout the entire year. We strive to be as flexible as possible and adapt to a schedule convenient for educational institutions. That is why journeys are organized in spring, summer, autumn, or winter — depending on the school's request and educational goals.",
+        'We typically collaborate in advance with national parks, nature reserves, and eco-farms. They offer topics and opportunities that are most relevant to each specific season.',
+      ],
+      activitiesCard: {
+        title: 'Nature & Environmental Activities',
+        items: [
+          'Exploring rare plants, soils, and wildlife',
+          'Learning waste sorting and recycling practices',
+          'Elements of bushcraft',
+          'Other nature-based and ecological activities',
+        ],
+      },
+      themesCard: {
+        title: 'Diverse Trip Themes',
+        subtitle: 'The theme of each trip is tailored individually and depends on:',
+        items: [
+          'School location',
+          'Accessible natural sites',
+          'Seasonal features of nature',
+        ],
+      },
+      detailCards: [
+        {
+          id: 'timing',
+          title: 'Optimal Time for Trips',
+          intro:
+            'From experience, the most convenient periods for many schools are holidays, practical weeks, or project weeks — allowing students to fully immerse themselves in outdoor learning.',
+          listTitle: 'The school suggests preferred dates, and we:',
+          items: [
+            'select relevant locations',
+            'propose engaging topics',
+            'help organize a turnkey trip',
+          ],
+        },
+        {
+          id: 'career',
+          title: 'Career Guidance Value',
+          intro:
+            'For grades 9–11 students, these trips provide added value as part of career guidance. During the journeys, students:',
+          items: [
+            'meet ecologists and researchers',
+            'learn about nature conservation work',
+            'discover modern environmental professions',
+          ],
+          highlight:
+            'For many, this becomes an important step in choosing their future career path.',
+        },
+        {
+          id: 'flexibility',
+          title: 'Flexibility of Format',
+          intro: 'The format and content of each journey:',
+          items: [
+            'is shaped by the chosen topic',
+            "is adapted to the school's educational goals",
+            'is co-created with our partners',
+          ],
+          summary:
+            'We are open to dialogue and always ready to find the best solution for your students together.',
+        },
+        {
+          id: 'meditation',
+          title: 'Introduction to Transcendental Meditation',
+          intro:
+            'Introduction to the Transcendental Meditation technique takes place through:',
+          items: [
+            'introductory lectures at educational institutions',
+            'meetings with a certified teacher',
+            'Q&A sessions for students and educators',
+          ],
+        },
+      ],
+      ctaBar: {
+        text: 'We will be glad to continue the dialogue and choose the format that will be most engaging and beneficial for your students together.',
+        button: 'Discuss a Trip Format',
+      },
     },
     stepsSection: {
       title: 'Your Implementation Pathway',

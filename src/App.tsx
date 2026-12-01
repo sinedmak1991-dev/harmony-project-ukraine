@@ -1,8 +1,10 @@
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   BookOpen,
+  CalendarDays,
+  Check,
   CheckCircle2,
   ChevronRight,
   Compass,
@@ -22,9 +24,12 @@ import {
   School,
   Send,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Sprout,
   Sun,
+  Target,
+  Trees,
   Users,
   Wind,
 } from 'lucide-react';
@@ -43,6 +48,7 @@ import {
   type NewsArticle,
   type NewsCategory,
   SITE_CONTENT,
+  type TripDetailCard,
 } from './data/harmonyContent';
 import {
   fetchNewsFromSheet,
@@ -124,6 +130,19 @@ function renderWellbeingIcon(name: 'wind' | 'handshake' | 'focus' | 'shield' | '
   }
 }
 
+function renderTripDetailIcon(id: TripDetailCard['id']) {
+  switch (id) {
+    case 'timing':
+      return <CalendarDays className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />;
+    case 'career':
+      return <Target className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />;
+    case 'flexibility':
+      return <SlidersHorizontal className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />;
+    case 'meditation':
+      return <HeartHandshake className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />;
+  }
+}
+
 function renderHarmonyPrincipleIcon(name: HarmonyPrincipleItem['iconName']) {
   switch (name) {
     case 'link':
@@ -151,6 +170,7 @@ export default function App() {
   const content = SITE_CONTENT[lang];
 
   const [activeSection, setActiveSection] = useState<string>('');
+  const scrollLockUntilRef = useRef<number>(0);
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
   const [isLoadingNews, setIsLoadingNews] = useState<boolean>(true);
   const [selectedNewsId, setSelectedNewsId] = useState<string | number | null>(null);
@@ -195,6 +215,12 @@ export default function App() {
     setActiveCategory(SITE_CONTENT[nextLang].newsSection.allCategory);
   };
 
+  // Миттєве перемикання активного пункту меню при кліку (без стрибків під час плавного скролу)
+  const handleSelectSection = useCallback((sectionId: string) => {
+    setActiveSection(sectionId);
+    scrollLockUntilRef.current = Date.now() + 750;
+  }, []);
+
   // Динамічне завантаження новин виключно з Google Таблиці
   useEffect(() => {
     const controller = new AbortController();
@@ -220,32 +246,95 @@ export default function App() {
     return () => controller.abort();
   }, []);
 
-  // Відстеження активної секції при скролі
+  // Точний scroll-spy через getBoundingClientRect() + обов'язкова перевірка низу сторінки
   useEffect(() => {
     const sectionIds = SITE_CONTENT.uk.navItems.map((item) => item.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    const lastSectionId = sectionIds[sectionIds.length - 1] ?? 'contacts';
+    let rafId: number | null = null;
 
-    if (elements.length === 0) return;
+    const computeActiveSection = () => {
+      rafId = null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-25% 0px -55% 0px',
-        threshold: [0.1, 0.3, 0.6],
+      if (Date.now() < scrollLockUntilRef.current) {
+        return;
       }
-    );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      // Обов'язкова перевірка досягнення низу сторінки → примусово підсвічуємо «Контакти»
+      const scrollBottom = window.innerHeight + window.scrollY;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 120) {
+        setActiveSection(lastSectionId);
+        return;
+      }
+
+      const headerHeight = 84;
+      const thresholdY = Math.max(headerHeight + 24, window.innerHeight * 0.3);
+
+      const orderedSections = sectionIds
+        .map((id) => {
+          const el = document.getElementById(id);
+          return el ? { id, top: el.getBoundingClientRect().top } : null;
+        })
+        .filter((item): item is { id: string; top: number } => item !== null)
+        .sort((a, b) => a.top - b.top);
+
+      if (orderedSections.length === 0) return;
+
+      let current = '';
+      for (const section of orderedSections) {
+        if (section.top <= thresholdY) {
+          current = section.id;
+        }
+      }
+
+      setActiveSection(current);
+    };
+
+    const scheduleCompute = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(computeActiveSection);
+      }
+    };
+
+    const releaseScrollLock = () => {
+      scrollLockUntilRef.current = 0;
+      scheduleCompute();
+    };
+
+    const handleHashChange = () => {
+      const hashId = window.location.hash.replace(/^#/, '');
+      if (sectionIds.includes(hashId)) {
+        setActiveSection(hashId);
+        scrollLockUntilRef.current = Date.now() + 750;
+      } else if (hashId === 'top' || hashId === '') {
+        setActiveSection('');
+      }
+    };
+
+    // Початкова перевірка хешу або положення сторінки
+    const initialHash = window.location.hash.replace(/^#/, '');
+    if (sectionIds.includes(initialHash)) {
+      setActiveSection(initialHash);
+    } else {
+      computeActiveSection();
+    }
+
+    window.addEventListener('scroll', scheduleCompute, { passive: true });
+    window.addEventListener('resize', scheduleCompute, { passive: true });
+    window.addEventListener('wheel', releaseScrollLock, { passive: true });
+    window.addEventListener('touchstart', releaseScrollLock, { passive: true });
+    window.addEventListener('hashchange', handleHashChange);
+
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', scheduleCompute);
+      window.removeEventListener('resize', scheduleCompute);
+      window.removeEventListener('wheel', releaseScrollLock);
+      window.removeEventListener('touchstart', releaseScrollLock);
+      window.removeEventListener('hashchange', handleHashChange);
+    };
   }, []);
 
   // Локалізований масив новин для поточної мови (плавний fallback на український оригінал)
@@ -338,7 +427,7 @@ export default function App() {
       {/* Швидкий перехід для клавіатурної навігації (WCAG 2.1 AA) */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:inline-flex focus:items-center focus:gap-2 focus:px-5 focus:py-3 focus:rounded-full focus:bg-[#184E48] focus:text-white focus:font-ui focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#22A06B] focus:ring-offset-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:inline-flex focus:items-center focus:gap-2 focus:px-5 focus:py-3 focus:rounded-full focus:bg-[#054E2E] focus:text-white focus:font-ui focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#41B549] focus:ring-offset-2"
       >
         {content.skipToContent}
       </a>
@@ -349,12 +438,13 @@ export default function App() {
         lang={lang}
         onChangeLang={handleChangeLang}
         content={content}
+        onSelectSection={handleSelectSection}
         onOpenJoinModal={() => setIsJoinModalOpen(true)}
       />
 
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* 1. HERO СЕКЦІЯ (Освіта в гармонії з життям + макрофото пухнастої кульбаби праворуч) */}
-        <section className="relative overflow-hidden bg-[#F7FBF9] border-b border-emerald-900/10">
+        <section className="relative overflow-hidden bg-white border-b border-[#E5ECE7]">
           <div
             aria-hidden="true"
             className="hidden lg:block absolute inset-y-0 right-0 w-[64%] xl:w-[62%] overflow-hidden pointer-events-none select-none"
@@ -367,9 +457,9 @@ export default function App() {
               className="w-full h-full"
               imgClassName="object-right dandelion-breeze"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F7FBF9] via-[#F7FBF9]/80 via-[34%] to-transparent" />
-            <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#F7FBF9]/70 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#F7FBF9]/75 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 via-[34%] to-transparent" />
+            <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/75 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white/80 to-transparent" />
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 sm:pb-16 lg:py-24 xl:py-28">
@@ -398,14 +488,14 @@ export default function App() {
                   </a>
                   <a
                     href="#schools"
-                    className="font-ui inline-flex items-center justify-center bg-white/95 hover:bg-harmony-sand text-harmony-heading border border-emerald-900/15 text-sm sm:text-base font-semibold tracking-tight px-6 py-3.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 whitespace-nowrap backdrop-blur-xs"
+                    className="font-ui inline-flex items-center justify-center bg-white hover:bg-[#F2F6F3] text-[#111111] border border-[#DCE7DF] text-sm sm:text-base font-semibold tracking-tight px-6 py-3.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 whitespace-nowrap backdrop-blur-xs"
                   >
                     {content.hero.secondaryCta}
                   </a>
                 </div>
 
                 {/* Слоган під кнопками */}
-                <div className="pt-5 border-t border-emerald-900/10 flex items-center gap-2.5 text-xs sm:text-sm text-harmony-ink max-w-lg">
+                <div className="pt-5 border-t border-[#E5ECE7] flex items-center gap-2.5 text-xs sm:text-sm text-harmony-ink max-w-lg">
                   <Sprout
                     className="w-4 h-4 text-harmony-primary shrink-0"
                     strokeWidth={2}
@@ -421,7 +511,7 @@ export default function App() {
               </div>
 
               {/* Мобільна та планшетна версія фото кульбаби */}
-              <div className="hero-enter-delayed lg:hidden relative rounded-3xl overflow-hidden border border-emerald-900/10 aspect-[16/10] bg-[#F7FBF9]">
+              <div className="hero-enter-delayed lg:hidden relative rounded-3xl overflow-hidden border border-[#E5ECE7] aspect-[16/10] bg-white">
                 <MediaFrame
                   src={MEDIA_ASSETS.heroDandelion}
                   alt={content.hero.imageAlt}
@@ -432,7 +522,7 @@ export default function App() {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F7FBF9]/65 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/70 via-transparent to-transparent"
                 />
               </div>
             </div>
@@ -442,12 +532,12 @@ export default function App() {
         {/* 2. ЧОТИРИ ОПОРИ ПІДХОДУ ГАРМОНІЇ */}
         <section
           id="approach"
-          className="py-14 sm:py-18 lg:py-22 bg-harmony-sand border-y border-emerald-900/10"
+          className="py-14 sm:py-18 lg:py-22 bg-harmony-sand border-y border-[#E5ECE7]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10 lg:mb-12">
               <div className="max-w-2xl">
-                <p className="text-xs sm:text-sm font-medium text-[#22A06B] mb-2">
+                <p className="text-xs sm:text-sm font-semibold text-[#41B549] mb-2">
                   {content.pillarsSection.eyebrow}
                 </p>
                 <h2 className="font-serif text-3xl sm:text-4xl font-bold text-harmony-heading leading-tight">
@@ -469,7 +559,7 @@ export default function App() {
                   delayMs={getStaggerDelay(index)}
                   className="h-full"
                 >
-                  <article className="group h-full bg-white rounded-3xl overflow-hidden border border-emerald-900/10 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-18px_rgba(24,78,72,0.16)] hover:border-harmony-emerald/50">
+                  <article className="group h-full bg-white rounded-3xl overflow-hidden border border-[#E5ECE7] flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-18px_rgba(5,78,46,0.16)] hover:border-harmony-emerald/55">
                     <div className="p-6 pb-5 flex-1 flex flex-col">
                       <div
                         className={`w-12 h-12 rounded-full ${pillar.badgeTone} text-white flex items-center justify-center mb-5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110`}
@@ -506,7 +596,7 @@ export default function App() {
             <div className="grid lg:grid-cols-3 gap-6 lg:gap-7 items-stretch">
               {/* Картка 1 */}
               <Reveal delayMs={100} className="h-full">
-                <article className="group h-full bg-white rounded-3xl overflow-hidden border border-emerald-900/10 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-18px_rgba(24,78,72,0.16)] hover:border-harmony-emerald/45">
+                <article className="group h-full bg-white rounded-3xl overflow-hidden border border-[#E5ECE7] flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-18px_rgba(5,78,46,0.16)] hover:border-harmony-emerald/50">
                   <div className="p-7 sm:p-8 pb-6 flex-1 flex flex-col">
                     <h2 className="font-serif text-2xl sm:text-[1.65rem] font-bold text-harmony-heading leading-snug mb-3.5">
                       {content.impactSection.card1.title}
@@ -516,7 +606,7 @@ export default function App() {
                     </p>
                     <a
                       href="#schools"
-                      className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#22A06B] hover:text-[#1A7F56] transition-colors"
+                      className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#41B549] hover:text-[#35993D] transition-colors"
                     >
                       {content.impactSection.card1.cta}
                       <ArrowRight
@@ -537,7 +627,7 @@ export default function App() {
 
               {/* Картка 2 */}
               <Reveal delayMs={200} className="h-full">
-                <article className="group h-full bg-white rounded-3xl overflow-hidden border border-emerald-900/10 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-18px_rgba(24,78,72,0.16)] hover:border-harmony-emerald/45">
+                <article className="group h-full bg-white rounded-3xl overflow-hidden border border-[#E5ECE7] flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-18px_rgba(5,78,46,0.16)] hover:border-harmony-emerald/50">
                   <div className="p-7 sm:p-8 pb-6 flex-1 flex flex-col">
                     <h2 className="font-serif text-2xl sm:text-[1.65rem] font-bold text-harmony-heading leading-snug mb-3.5">
                       {content.impactSection.card2.title}
@@ -547,7 +637,7 @@ export default function App() {
                     </p>
                     <a
                       href="#wellbeing"
-                      className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#22A06B] hover:text-[#1A7F56] transition-colors"
+                      className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#41B549] hover:text-[#35993D] transition-colors"
                     >
                       {content.impactSection.card2.cta}
                       <ArrowRight
@@ -566,9 +656,9 @@ export default function App() {
                 </article>
               </Reveal>
 
-              {/* Картка 3: Контрастний блок «Реальний вплив» з анімованими лічильниками */}
+              {/* Картка 3: Контрастний блок «Реальний вплив» у глибокому лісовому зеленому */}
               <Reveal delayMs={300} className="h-full">
-                <div className="group relative overflow-hidden h-full bg-harmony-dark text-white rounded-3xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_22px_42px_-16px_rgba(29,91,87,0.32)]">
+                <div className="group relative overflow-hidden h-full bg-harmony-forest text-white rounded-3xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_22px_42px_-16px_rgba(5,78,46,0.38)]">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -bottom-16 -right-16 w-56 h-56 text-white/[0.08] seed-spin-hover"
@@ -577,10 +667,10 @@ export default function App() {
                   </div>
 
                   <div className="relative">
-                    <p className="text-xs font-medium text-emerald-200 tracking-wide mb-1.5">
+                    <p className="text-xs font-semibold text-[#86EFAC] tracking-wide mb-1.5">
                       {content.impactSection.statsCard.eyebrow}
                     </p>
-                    <h2 className="font-serif text-2xl sm:text-[1.75rem] font-bold tracking-wide mb-8">
+                    <h2 className="font-serif text-2xl sm:text-[1.75rem] font-bold tracking-wide mb-8 text-white">
                       {content.impactSection.statsCard.title}
                     </h2>
 
@@ -588,8 +678,8 @@ export default function App() {
                       {content.impactSection.statsCard.metrics.map((metric, idx) => (
                         <div key={metric.iconName} className="flex items-center gap-4">
                           <div
-                            className={`w-12 h-12 rounded-full bg-white/12 border border-white/18 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${
-                              idx === 1 ? 'text-emerald-200' : 'text-harmony-sun'
+                            className={`w-12 h-12 rounded-full bg-white/12 border border-white/20 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${
+                              idx === 1 ? 'text-[#86EFAC]' : 'text-harmony-sun'
                             }`}
                           >
                             {renderImpactIcon(metric.iconName)}
@@ -602,7 +692,7 @@ export default function App() {
                                 durationMs={1800}
                               />
                             </div>
-                            <div className="text-sm text-emerald-50/90 mt-0.5">
+                            <div className="text-sm text-white/90 mt-0.5">
                               {metric.label}
                             </div>
                           </div>
@@ -611,10 +701,10 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="relative pt-8 mt-8 border-t border-white/15">
+                  <div className="relative pt-7 mt-8 border-t border-white/15">
                     <a
                       href="#news"
-                      className="inline-flex items-center gap-2 text-sm font-medium text-emerald-200 hover:text-white transition-colors"
+                      className="font-ui inline-flex items-center gap-2 text-sm font-semibold text-white border border-white/80 hover:bg-white hover:text-[#054E2E] px-5 py-2.5 rounded-full transition-all duration-200"
                     >
                       {content.impactSection.statsCard.cta}
                       <ArrowRight
@@ -632,13 +722,13 @@ export default function App() {
         {/* 4. ДЛЯ ШКІЛ В УКРАЇНІ */}
         <section
           id="schools"
-          className="py-16 sm:py-20 lg:py-24 bg-harmony-sand border-y border-emerald-900/10"
+          className="py-16 sm:py-20 lg:py-24 bg-harmony-sand border-y border-[#E5ECE7]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 lg:space-y-20">
             {/* 4.1 Як ми працюємо зі школами */}
             <div>
               <Reveal className="max-w-2xl mb-10">
-                <p className="text-xs sm:text-sm font-medium text-[#22A06B] mb-2">
+                <p className="text-xs sm:text-sm font-semibold text-[#41B549] mb-2">
                   {content.schoolsSection.eyebrow}
                 </p>
                 <h2 className="font-serif text-3xl sm:text-4xl font-bold text-harmony-heading leading-tight">
@@ -659,8 +749,8 @@ export default function App() {
                     delayMs={getStaggerDelay(index)}
                     className="h-full"
                   >
-                    <div className="group h-full bg-white rounded-2xl p-5 sm:p-6 border border-emerald-900/10 text-left lg:text-center flex flex-col lg:items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_16px_32px_-16px_rgba(24,78,72,0.15)] hover:border-harmony-emerald/45">
-                      <div className="w-12 h-12 rounded-2xl bg-[#E6F5EE] text-[#22A06B] flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110">
+                    <div className="group h-full bg-white rounded-2xl p-5 sm:p-6 border border-[#E5ECE7] text-left lg:text-center flex flex-col lg:items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_16px_32px_-16px_rgba(5,78,46,0.15)] hover:border-harmony-emerald/50">
+                      <div className="w-12 h-12 rounded-2xl bg-[#EDF7EE] text-[#41B549] flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110">
                         {renderSchoolFeatureIcon(feature.iconName)}
                       </div>
                       <h3 className="font-serif font-bold text-base sm:text-lg text-harmony-heading mb-2">
@@ -677,7 +767,7 @@ export default function App() {
 
             {/* 4.2 Навчання, що підтримує добробут і стійкість */}
             <div id="wellbeing" className="scroll-mt-24">
-              <Reveal className="bg-white rounded-3xl p-7 sm:p-10 border border-emerald-900/10">
+              <Reveal className="bg-white rounded-3xl p-7 sm:p-10 border border-[#E5ECE7]">
                 <div className="max-w-3xl mb-8">
                   <h3 className="font-serif text-2xl sm:text-3xl font-bold text-harmony-heading leading-tight">
                     {content.wellbeingSection.title}
@@ -691,9 +781,9 @@ export default function App() {
                   {content.wellbeingSection.benefits.map((benefit) => (
                     <div
                       key={benefit.iconName}
-                      className="group flex flex-col items-center text-center p-4 rounded-2xl bg-harmony-cream border border-emerald-900/10 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-sm hover:border-harmony-emerald/40"
+                      className="group flex flex-col items-center text-center p-4 rounded-2xl bg-[#F6F8F7] border border-[#E5ECE7] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-sm hover:border-harmony-emerald/45"
                     >
-                      <div className="w-11 h-11 rounded-full bg-[#E6F5EE] text-[#22A06B] flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110">
+                      <div className="w-11 h-11 rounded-full bg-[#EDF7EE] text-[#41B549] flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110">
                         {renderWellbeingIcon(benefit.iconName)}
                       </div>
                       <p className="text-xs sm:text-sm font-medium text-harmony-heading leading-snug">
@@ -703,7 +793,7 @@ export default function App() {
                   ))}
                 </div>
 
-                <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-harmony-sand/85 border border-harmony-emerald/20 flex items-center gap-3.5 text-xs sm:text-sm text-harmony-heading">
+                <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-[#EDF7EE] border border-[#41B549]/25 flex items-center gap-3.5 text-xs sm:text-sm text-harmony-heading">
                   <Sprout
                     className="w-5 h-5 text-harmony-primary shrink-0"
                     strokeWidth={1.85}
@@ -719,7 +809,167 @@ export default function App() {
               </Reveal>
             </div>
 
-            {/* 4.3 Ваш шлях упровадження */}
+            {/* 4.3 Організація подорожей та формат участі */}
+            <div id="educational-trips" className="scroll-mt-24">
+              <Reveal className="bg-white rounded-3xl p-7 sm:p-10 lg:p-12 border border-[#E5ECE7] space-y-8 sm:space-y-10">
+                {/* Заголовок і вступний блок */}
+                <div className="max-w-4xl space-y-4">
+                  <p className="text-xs sm:text-sm font-semibold text-[#41B549]">
+                    {content.tripsSection.eyebrow}
+                  </p>
+                  <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#111111] leading-tight">
+                    {content.tripsSection.title}
+                  </h3>
+                  <div className="space-y-3 text-sm sm:text-base text-[#4A4A4A] leading-relaxed text-justify hyphens-auto">
+                    {content.tripsSection.introParagraphs.map((paragraph, idx) => (
+                      <p key={idx}>{paragraph}</p>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Картки активностей і тематики (сітка у 2 колонки) */}
+                <div className="grid md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
+                  {/* Картка 1 — Природничі та екологічні активності */}
+                  <div className="group h-full rounded-2xl bg-[#F6F8F7] border border-[#E5ECE7] p-6 sm:p-7 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-18px_rgba(5,78,46,0.16)] hover:border-[#41B549]/45">
+                    <div className="flex items-center gap-3.5 mb-5">
+                      <div className="w-11 h-11 rounded-2xl bg-[#EDF7EE] text-[#41B549] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                        <Trees className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
+                      </div>
+                      <h4 className="font-serif text-lg sm:text-xl font-bold text-[#111111] leading-snug">
+                        {content.tripsSection.activitiesCard.title}
+                      </h4>
+                    </div>
+
+                    <ul className="space-y-3 text-sm text-[#4A4A4A] leading-relaxed">
+                      {content.tripsSection.activitiesCard.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <span className="mt-0.5 w-5 h-5 rounded-full bg-[#EDF7EE] text-[#41B549] flex items-center justify-center shrink-0">
+                            <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Картка 2 — Різноманітна тематика поїздок */}
+                  <div className="group h-full rounded-2xl bg-[#F6F8F7] border border-[#E5ECE7] p-6 sm:p-7 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-18px_rgba(5,78,46,0.16)] hover:border-[#41B549]/45">
+                    <div className="flex items-center gap-3.5 mb-4">
+                      <div className="w-11 h-11 rounded-2xl bg-[#EDF7EE] text-[#054E2E] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                        <MapPin className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
+                      </div>
+                      <h4 className="font-serif text-lg sm:text-xl font-bold text-[#111111] leading-snug">
+                        {content.tripsSection.themesCard.title}
+                      </h4>
+                    </div>
+
+                    <p className="text-sm text-[#4A4A4A] leading-relaxed mb-4 text-justify hyphens-auto">
+                      {content.tripsSection.themesCard.subtitle}
+                    </p>
+
+                    <ul className="space-y-3 text-sm text-[#4A4A4A] leading-relaxed">
+                      {content.tripsSection.themesCard.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <span className="mt-0.5 w-5 h-5 rounded-full bg-[#EDF7EE] text-[#41B549] flex items-center justify-center shrink-0">
+                            <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Сітка з 4 структурованих карток (2x2 на десктопі, 1 колонка на мобільному) */}
+                <div className="grid md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
+                  {content.tripsSection.detailCards.map((card) => (
+                    <article
+                      key={card.id}
+                      className="group h-full rounded-2xl bg-white border border-[#DCE7DF] p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(5,78,46,0.16)] hover:border-[#41B549]/50"
+                    >
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${
+                              card.id === 'career' || card.id === 'meditation'
+                                ? 'bg-[#EDF7EE] text-[#054E2E]'
+                                : 'bg-[#EDF7EE] text-[#41B549]'
+                            }`}
+                          >
+                            {renderTripDetailIcon(card.id)}
+                          </div>
+                          <h4 className="font-serif text-lg sm:text-xl font-bold text-[#111111] leading-snug">
+                            {card.title}
+                          </h4>
+                        </div>
+
+                        <p className="text-sm text-[#4A4A4A] leading-relaxed text-justify hyphens-auto">
+                          {card.intro}
+                        </p>
+
+                        {card.listTitle && (
+                          <p className="text-sm font-semibold text-[#111111]">
+                            {card.listTitle}
+                          </p>
+                        )}
+
+                        <ul className="space-y-2.5 text-sm text-[#4A4A4A] leading-relaxed">
+                          {card.items.map((item) => (
+                            <li key={item} className="flex items-start gap-2.5">
+                              <span
+                                aria-hidden="true"
+                                className="mt-2 w-1.5 h-1.5 rounded-full bg-[#41B549] shrink-0"
+                              />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {card.highlight && (
+                        <div className="mt-5 p-4 rounded-xl bg-[#EDF7EE] border border-[#41B549]/25 text-xs sm:text-[13px] font-medium text-[#054E2E] leading-relaxed text-justify hyphens-auto">
+                          {card.highlight}
+                        </div>
+                      )}
+
+                      {card.summary && (
+                        <p className="mt-5 pt-4 border-t border-[#E5ECE7] text-xs sm:text-[13px] font-medium text-[#111111] leading-relaxed text-justify hyphens-auto">
+                          {card.summary}
+                        </p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+
+                {/* Нижня акцентна плашка із закликом до дії */}
+                <div className="group relative overflow-hidden bg-harmony-forest rounded-2xl p-6 sm:p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-8 -bottom-12 w-48 h-48 text-white/[0.08] seed-spin-hover"
+                  >
+                    <SeedOfLifeMark className="w-full h-full" />
+                  </div>
+
+                  <p className="relative text-sm sm:text-base text-white/95 leading-relaxed max-w-2xl text-justify hyphens-auto">
+                    {content.tripsSection.ctaBar.text}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsJoinModalOpen(true)}
+                    className="relative shrink-0 font-ui inline-flex items-center gap-2 bg-[#41B549] hover:bg-[#35993D] text-white font-semibold text-sm sm:text-[15px] px-6 py-3.5 rounded-full shadow-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] whitespace-nowrap"
+                  >
+                    <span>{content.tripsSection.ctaBar.button}</span>
+                    <ArrowRight
+                      className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              </Reveal>
+            </div>
+
+            {/* 4.4 Ваш шлях упровадження */}
             <div>
               <Reveal className="max-w-2xl mb-10">
                 <h3 className="font-serif text-2xl sm:text-3xl font-bold text-harmony-heading">
@@ -746,7 +996,7 @@ export default function App() {
                         : 'h-full'
                     }
                   >
-                    <div className="group relative h-full bg-white p-6 rounded-2xl border border-emerald-900/10 flex flex-col items-start lg:items-center lg:text-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_36px_-18px_rgba(24,78,72,0.16)] hover:border-harmony-emerald/50">
+                    <div className="group relative h-full bg-white p-6 rounded-2xl border border-[#E5ECE7] flex flex-col items-start lg:items-center lg:text-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_36px_-18px_rgba(5,78,46,0.16)] hover:border-harmony-emerald/55">
                       <span className="relative z-10 inline-flex items-center justify-center w-10 h-10 rounded-full bg-harmony-primary text-white font-serif font-bold text-base tabular-nums mb-4 ring-4 ring-white transition-transform duration-300 group-hover:scale-110">
                         {item.step}
                       </span>
@@ -762,9 +1012,9 @@ export default function App() {
               </div>
             </div>
 
-            {/* 4.4 Темний банер «Готові розпочати?» */}
+            {/* 4.4 Темний банер «Готові розпочати?» у фірмовому темно-зеленому градієнті */}
             <Reveal delayMs={100}>
-              <div className="group relative overflow-hidden bg-harmony-dark rounded-3xl p-8 sm:p-11 lg:p-12 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-7">
+              <div className="group relative overflow-hidden bg-harmony-forest rounded-3xl p-8 sm:p-11 lg:p-12 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-7">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-10 -bottom-14 w-64 h-64 text-white/[0.08] seed-spin-hover"
@@ -773,13 +1023,13 @@ export default function App() {
                 </div>
 
                 <div className="relative max-w-2xl space-y-3">
-                  <p className="text-xs font-medium text-harmony-sun tracking-wide">
+                  <p className="text-xs font-semibold text-[#86EFAC] tracking-wide">
                     {content.ctaBanner.eyebrow}
                   </p>
                   <h3 className="font-serif text-2xl sm:text-3xl font-bold tracking-wide text-white">
                     {content.ctaBanner.title}
                   </h3>
-                  <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed text-justify hyphens-auto">
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed text-justify hyphens-auto">
                     {content.ctaBanner.description}
                   </p>
                 </div>
@@ -787,7 +1037,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsJoinModalOpen(true)}
-                  className="relative shrink-0 inline-flex items-center gap-2 bg-harmony-primary hover:bg-harmony-primary-hover text-white font-semibold text-sm sm:text-base px-7 py-3.5 rounded-full shadow-xs transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] whitespace-nowrap"
+                  className="relative shrink-0 inline-flex items-center gap-2 bg-[#41B549] hover:bg-[#35993D] text-white font-semibold text-sm sm:text-base px-7 py-3.5 rounded-full shadow-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] whitespace-nowrap"
                 >
                   {content.ctaBanner.button}
                   <ArrowRight
@@ -805,7 +1055,7 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 lg:mb-12 gap-6">
               <div className="max-w-xl">
-                <p className="text-xs sm:text-sm font-medium text-[#22A06B] mb-2">
+                <p className="text-xs sm:text-sm font-semibold text-[#41B549] mb-2">
                   {content.newsSection.eyebrow}
                 </p>
                 <h2 className="font-serif text-3xl sm:text-4xl font-bold text-harmony-heading leading-tight">
@@ -821,7 +1071,7 @@ export default function App() {
                 <div
                   role="tablist"
                   aria-label={content.newsSection.filterAriaLabel}
-                  className="inline-flex flex-wrap items-center gap-1 p-1 bg-harmony-sand rounded-xl border border-emerald-900/10 self-start lg:self-end"
+                  className="inline-flex flex-wrap items-center gap-1 p-1 bg-harmony-sand rounded-xl border border-[#DCE7DF] self-start lg:self-end"
                 >
                   {newsCategories.map((category) => {
                     const isSelected = effectiveCategory === category;
@@ -832,9 +1082,9 @@ export default function App() {
                         role="tab"
                         aria-selected={isSelected}
                         onClick={() => setActiveCategory(category)}
-                        className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 whitespace-nowrap ${
+                        className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 whitespace-nowrap ${
                           isSelected
-                            ? 'bg-white text-harmony-heading shadow-xs'
+                            ? 'bg-[#41B549] text-white shadow-xs'
                             : 'text-harmony-ink hover:text-harmony-heading'
                         }`}
                       >
@@ -848,7 +1098,7 @@ export default function App() {
 
             {isLoadingNews ? (
               <div role="status" aria-live="polite" className="space-y-6">
-                <div className="inline-flex items-center gap-2.5 text-sm font-medium text-harmony-heading bg-harmony-sand/80 border border-emerald-900/10 px-4 py-2 rounded-full">
+                <div className="inline-flex items-center gap-2.5 text-sm font-medium text-harmony-heading bg-harmony-sand border border-[#DCE7DF] px-4 py-2 rounded-full">
                   <Loader2
                     className="w-4 h-4 text-harmony-primary animate-spin"
                     aria-hidden="true"
@@ -861,16 +1111,16 @@ export default function App() {
                     <div
                       key={skeleton}
                       aria-hidden="true"
-                      className="bg-white rounded-3xl overflow-hidden border border-emerald-900/10 animate-pulse"
+                      className="bg-white rounded-3xl overflow-hidden border border-[#E5ECE7] animate-pulse"
                     >
-                      <div className="aspect-[16/10] w-full bg-harmony-sage/60" />
+                      <div className="aspect-[16/10] w-full bg-harmony-sage/80" />
                       <div className="p-6 space-y-3.5">
                         <div className="h-3 w-36 bg-harmony-sand rounded-full" />
                         <div className="h-5 w-full bg-harmony-sand rounded-lg" />
                         <div className="h-5 w-3/4 bg-harmony-sand rounded-lg" />
                         <div className="space-y-2 pt-1">
-                          <div className="h-3.5 w-full bg-harmony-cream rounded" />
-                          <div className="h-3.5 w-5/6 bg-harmony-cream rounded" />
+                          <div className="h-3.5 w-full bg-harmony-sand/70 rounded" />
+                          <div className="h-3.5 w-5/6 bg-harmony-sand/70 rounded" />
                         </div>
                       </div>
                     </div>
@@ -879,8 +1129,8 @@ export default function App() {
               </div>
             ) : localizedNews.length === 0 ? (
               <Reveal>
-                <div className="max-w-2xl mx-auto rounded-3xl bg-harmony-sand border border-emerald-900/10 px-7 sm:px-10 py-10 sm:py-12 text-center shadow-[0_10px_30px_-24px_rgba(24,78,72,0.14)]">
-                  <div className="w-12 h-12 rounded-2xl bg-white border border-emerald-900/10 text-harmony-primary flex items-center justify-center mx-auto mb-5">
+                <div className="max-w-2xl mx-auto rounded-3xl bg-harmony-sand border border-[#E5ECE7] px-7 sm:px-10 py-10 sm:py-12 text-center shadow-[0_10px_30px_-24px_rgba(5,78,46,0.14)]">
+                  <div className="w-12 h-12 rounded-2xl bg-white border border-[#DCE7DF] text-harmony-primary flex items-center justify-center mx-auto mb-5">
                     <Sparkles className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <h3 className="font-serif text-2xl font-bold text-harmony-heading mb-2.5">
@@ -899,7 +1149,7 @@ export default function App() {
                     delayMs={getStaggerDelay(index)}
                     className="h-full"
                   >
-                    <article className="group h-full bg-white rounded-3xl overflow-hidden border border-emerald-900/10 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-18px_rgba(24,78,72,0.16)] hover:border-harmony-emerald/45">
+                    <article className="group h-full bg-white rounded-3xl overflow-hidden border border-[#E5ECE7] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_38px_-18px_rgba(5,78,46,0.16)] hover:border-harmony-emerald/50">
                       {article.image && (
                         <button
                           type="button"
@@ -920,7 +1170,7 @@ export default function App() {
                       <div className="p-6 flex-1 flex flex-col justify-between">
                         <div>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-harmony-ink/70 mb-3">
-                            <span className="font-semibold text-[#22A06B]">
+                            <span className="font-semibold text-[#41B549]">
                               {article.category}
                             </span>
                             {article.date && (
@@ -977,14 +1227,14 @@ export default function App() {
         {/* 6. КОНТАКТИ ТА ФОРМА ЗВОРОТНОГО ЗВ'ЯЗКУ */}
         <section
           id="contacts"
-          className="py-16 sm:py-20 lg:py-24 bg-harmony-sand border-t border-emerald-900/10"
+          className="py-16 sm:py-20 lg:py-24 bg-harmony-sand border-t border-[#E5ECE7]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               {/* Ліва частина: Контакти */}
               <Reveal delayMs={100} className="lg:col-span-5 space-y-6">
                 <div>
-                  <p className="text-xs sm:text-sm font-medium text-[#22A06B] mb-2">
+                  <p className="text-xs sm:text-sm font-semibold text-[#41B549] mb-2">
                     {content.contactsSection.eyebrow}
                   </p>
                   <h2 className="font-serif text-3xl sm:text-4xl font-bold text-harmony-heading leading-tight">
@@ -1001,7 +1251,7 @@ export default function App() {
 
                 <div className="space-y-4 pt-2">
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-full bg-white text-[#22A06B] border border-emerald-900/10 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-full bg-white text-[#41B549] border border-[#DCE7DF] flex items-center justify-center shrink-0">
                       <Mail className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
                     </div>
                     <div>
@@ -1018,7 +1268,7 @@ export default function App() {
                   </div>
 
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-full bg-white text-[#22A06B] border border-emerald-900/10 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-full bg-white text-[#41B549] border border-[#DCE7DF] flex items-center justify-center shrink-0">
                       <Phone className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
                     </div>
                     <div>
@@ -1035,7 +1285,7 @@ export default function App() {
                   </div>
 
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-full bg-white text-harmony-emerald border border-emerald-900/10 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-full bg-white text-[#41B549] border border-[#DCE7DF] flex items-center justify-center shrink-0">
                       <MapPin className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" />
                     </div>
                     <div>
@@ -1052,7 +1302,7 @@ export default function App() {
 
               {/* Права частина: Форма зворотного зв'язку */}
               <Reveal delayMs={200} className="lg:col-span-7">
-                <div className="bg-white rounded-3xl p-7 sm:p-10 border border-emerald-900/10 shadow-[0_12px_34px_-24px_rgba(24,78,72,0.16)]">
+                <div className="bg-white rounded-3xl p-7 sm:p-10 border border-[#E5ECE7] shadow-[0_12px_34px_-24px_rgba(5,78,46,0.16)]">
                   <h3 className="font-serif text-2xl font-bold text-harmony-heading mb-2">
                     {content.contactsSection.formTitle}
                   </h3>
@@ -1108,7 +1358,7 @@ export default function App() {
                               if (contactErrorKey) setContactErrorKey(null);
                             }}
                             placeholder={content.contactsSection.fields.namePlaceholder}
-                            className="w-full px-4 py-3 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
+                            className="w-full px-4 py-3 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
                           />
                         </div>
 
@@ -1130,7 +1380,7 @@ export default function App() {
                               if (contactErrorKey) setContactErrorKey(null);
                             }}
                             placeholder={content.contactsSection.fields.emailPlaceholder}
-                            className="w-full px-4 py-3 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
+                            className="w-full px-4 py-3 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
                           />
                         </div>
                       </div>
@@ -1155,7 +1405,7 @@ export default function App() {
                               }))
                             }
                             placeholder={content.contactsSection.fields.phonePlaceholder}
-                            className="w-full px-4 py-3 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
+                            className="w-full px-4 py-3 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
                           />
                         </div>
 
@@ -1178,7 +1428,7 @@ export default function App() {
                               }))
                             }
                             placeholder={content.contactsSection.fields.orgPlaceholder}
-                            className="w-full px-4 py-3 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
+                            className="w-full px-4 py-3 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
                           />
                         </div>
                       </div>
@@ -1200,7 +1450,7 @@ export default function App() {
                               topic: e.target.value as ContactTopicKey,
                             }))
                           }
-                          className="w-full px-4 py-3 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading disabled:opacity-60"
+                          className="w-full px-4 py-3 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading disabled:opacity-60"
                         >
                           <option value="school">
                             {content.contactsSection.fields.topics.school}
@@ -1235,7 +1485,7 @@ export default function App() {
                             if (contactErrorKey) setContactErrorKey(null);
                           }}
                           placeholder={content.contactsSection.fields.messagePlaceholder}
-                          className="w-full px-4 py-3 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 resize-y disabled:opacity-60"
+                          className="w-full px-4 py-3 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 resize-y disabled:opacity-60"
                         />
                       </div>
 
@@ -1282,13 +1532,13 @@ export default function App() {
       </main>
 
       {/* ФУТЕР */}
-      <footer className="bg-harmony-dark text-white">
+      <footer className="bg-harmony-forest text-white">
         {/* Верхня смуга: цитата + 7 природних принципів Гармонії */}
         <div className="border-b border-white/15">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-11 lg:py-12">
             <Reveal className="grid lg:grid-cols-12 gap-8 lg:gap-8 items-center">
               <div className="lg:col-span-4 lg:pr-7 lg:border-r lg:border-white/15">
-                <blockquote className="font-serif italic text-base sm:text-lg leading-relaxed text-emerald-50">
+                <blockquote className="font-serif italic text-base sm:text-lg leading-relaxed text-white/95">
                   {content.footer.quote}
                 </blockquote>
                 <p className="text-xs font-medium tracking-wider text-harmony-sun mt-3">
@@ -1303,13 +1553,13 @@ export default function App() {
                     className="group flex flex-col items-center text-center gap-2.5"
                   >
                     <div
-                      className={`w-11 h-11 rounded-full bg-white/12 border border-white/18 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
-                        idx === 4 || idx === 6 ? 'text-harmony-sun' : 'text-emerald-200'
+                      className={`w-11 h-11 rounded-full bg-white/12 border border-white/20 flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${
+                        idx === 4 || idx === 6 ? 'text-harmony-sun' : 'text-[#86EFAC]'
                       }`}
                     >
                       {renderHarmonyPrincipleIcon(principle.iconName)}
                     </div>
-                    <span className="text-[11px] xl:text-xs font-medium text-emerald-50/90 leading-snug">
+                    <span className="text-[11px] xl:text-xs font-medium text-white/90 leading-snug">
                       {principle.label}
                     </span>
                   </div>
@@ -1333,26 +1583,28 @@ export default function App() {
               <div className="md:col-span-6 space-y-4">
                 <a
                   href="#top"
+                  onClick={() => handleSelectSection('')}
                   className="inline-flex items-center py-1 bg-transparent group focus-visible:rounded-xl"
                   aria-label={content.header.logoAriaLabel}
                 >
                   <Logo variant="dark" />
                 </a>
-                <p className="text-sm text-emerald-50/85 max-w-md leading-relaxed text-justify hyphens-auto">
+                <p className="text-sm text-white/85 max-w-md leading-relaxed text-justify hyphens-auto">
                   {content.footer.description}
                 </p>
               </div>
 
               <div className="md:col-span-6">
-                <h4 className="font-serif text-xl font-bold tracking-wide mb-2">
+                <h4 className="font-serif text-xl font-bold tracking-wide mb-2 text-white">
                   {content.footer.communityTitle}
                 </h4>
-                <p className="text-sm text-emerald-50/85 leading-relaxed max-w-lg mb-5 text-justify hyphens-auto">
+                <p className="text-sm text-white/85 leading-relaxed max-w-lg mb-5 text-justify hyphens-auto">
                   {content.footer.communityDescription}
                 </p>
                 <a
                   href="#contacts"
-                  className="font-ui inline-flex items-center gap-2 bg-harmony-primary hover:bg-harmony-primary-hover text-white text-[15px] font-semibold tracking-tight px-6 py-3 rounded-full shadow-xs transition-all duration-200 hover:-translate-y-0.5"
+                  onClick={() => handleSelectSection('contacts')}
+                  className="font-ui inline-flex items-center gap-2 bg-[#41B549] hover:bg-[#35993D] text-white text-[15px] font-semibold tracking-tight px-6 py-3 rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5"
                 >
                   <span>{content.footer.contactButton}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1360,7 +1612,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="pt-7 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-emerald-100/75">
+            <div className="pt-7 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-white/75">
               <p>{content.footer.copyright}</p>
               <nav
                 aria-label={content.footer.navAriaLabel}
@@ -1372,10 +1624,12 @@ export default function App() {
                     <a
                       key={item.id}
                       href={item.href}
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => handleSelectSection(item.id)}
                       className={`font-ui inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-[13px] font-semibold tracking-tight whitespace-nowrap transition-all duration-200 ${
                         isActive
-                          ? 'bg-[#22A06B] border border-[#22A06B] text-white shadow-sm'
-                          : 'bg-white/10 border border-white/20 text-emerald-50 hover:bg-white/20 hover:border-white/40 hover:text-white hover:-translate-y-0.5'
+                          ? 'bg-[#41B549] border border-[#41B549] text-white shadow-sm'
+                          : 'bg-white/10 border border-white/20 text-white/90 hover:bg-white/20 hover:border-white/40 hover:text-white hover:-translate-y-0.5'
                       }`}
                     >
                       {item.label}

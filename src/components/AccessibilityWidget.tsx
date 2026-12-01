@@ -227,12 +227,12 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
           role="dialog"
           aria-modal="false"
           aria-labelledby="a11y-panel-title"
-          className="mb-3 w-[calc(100vw-2.5rem)] max-w-[340px] max-h-[calc(100vh-6.5rem)] overflow-y-auto rounded-3xl bg-white border border-emerald-900/15 shadow-[0_24px_60px_-18px_rgba(24,78,72,0.32)] text-harmony-ink"
+          className="mb-3 w-[calc(100vw-2.5rem)] max-w-[340px] max-h-[calc(100vh-6.5rem)] overflow-y-auto rounded-3xl bg-white border border-[#DCE7DF] shadow-[0_24px_60px_-18px_rgba(5,78,46,0.28)] text-harmony-ink"
         >
           {/* Шапка панелі */}
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-[#184E48] text-white px-5 py-4 rounded-t-3xl">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-gradient-to-r from-[#054E2E] to-[#0D663D] text-white px-5 py-4 rounded-t-3xl">
             <div className="flex items-center gap-2.5 min-w-0">
-              <AccessibilityIcon className="w-5 h-5 text-emerald-200 shrink-0" />
+              <AccessibilityIcon className="w-5 h-5 text-[#86EFAC] shrink-0" />
               <div className="min-w-0">
                 <h2
                   id="a11y-panel-title"
@@ -240,7 +240,7 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
                 >
                   {labels.panelTitle}
                 </h2>
-                <p className="text-[11px] text-emerald-100/85 mt-0.5">
+                <p className="text-[11px] text-white/80 mt-0.5">
                   {labels.panelSubtitle}
                 </p>
               </div>
@@ -254,7 +254,7 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
                 triggerRef.current?.focus();
               }}
               aria-label={labels.closeAria}
-              className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200"
+              className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#86EFAC]"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -263,15 +263,15 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
           {/* Основні налаштування */}
           <div className="p-4 space-y-4">
             {/* Розмір шрифту (3 режими) */}
-            <div className="rounded-2xl bg-[#F7FBF9] border border-emerald-900/10 p-3.5">
+            <div className="rounded-2xl bg-[#F6F8F7] border border-[#DCE7DF] p-3.5">
               <div className="flex items-center justify-between gap-2 mb-2.5">
                 <span
                   id="a11y-font-scale-label"
-                  className="font-ui text-xs font-bold uppercase tracking-wider text-[#184E48]"
+                  className="font-ui text-xs font-bold uppercase tracking-wider text-[#111111]"
                 >
                   {labels.fontScaleLabel}
                 </span>
-                <span className="font-ui text-xs font-semibold text-[#22A06B]">
+                <span className="font-ui text-xs font-semibold text-[#41B549]">
                   {
                     fontScaleOptions.find((opt) => opt.value === settings.fontScale)
                       ?.percent
@@ -299,16 +299,16 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
                           `${labels.announcements.fontScalePrefix}: ${option.ariaLabel}.`
                         );
                       }}
-                      className={`font-ui px-2 py-2 rounded-xl text-xs font-semibold transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#22A06B] ${
+                      className={`font-ui px-2 py-2 rounded-xl text-xs font-semibold transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#41B549] ${
                         selected
-                          ? 'bg-[#22A06B] text-white shadow-xs'
-                          : 'bg-white border border-emerald-900/12 text-[#184E48] hover:bg-[#EAF4EE]'
+                          ? 'bg-[#41B549] text-white shadow-xs'
+                          : 'bg-white border border-[#DCE7DF] text-[#111111] hover:bg-[#E5F2E7]'
                       }`}
                     >
                       <span className="block leading-tight">{option.shortTitle}</span>
                       <span
                         className={`block text-[11px] mt-0.5 ${
-                          selected ? 'text-emerald-50' : 'text-harmony-ink/75'
+                          selected ? 'text-white/90' : 'text-[#4A4A4A]'
                         }`}
                       >
                         {option.percent}
@@ -330,28 +330,28 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
                     role="switch"
                     aria-checked={enabled}
                     onClick={() => toggleSetting(key, label)}
-                    className={`w-full text-left flex items-center justify-between gap-3 p-3 rounded-2xl border transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#22A06B] ${
+                    className={`w-full text-left flex items-center justify-between gap-3 p-3 rounded-2xl border transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[#41B549] ${
                       enabled
-                        ? 'bg-[#EAF4EE] border-[#22A06B]/45'
-                        : 'bg-white border-emerald-900/10 hover:bg-[#F7FBF9] hover:border-[#22A06B]/30'
+                        ? 'bg-[#EDF7EE] border-[#41B549]/45'
+                        : 'bg-white border-[#DCE7DF] hover:bg-[#F6F8F7] hover:border-[#41B549]/35'
                     }`}
                   >
                     <span className="flex items-start gap-2.5 min-w-0">
                       <span
                         className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                           enabled
-                            ? 'bg-[#22A06B] text-white'
-                            : 'bg-[#E6F5EE] text-[#22A06B]'
+                            ? 'bg-[#41B549] text-white'
+                            : 'bg-[#EDF7EE] text-[#41B549]'
                         }`}
                         aria-hidden="true"
                       >
                         <Icon className="w-4 h-4" strokeWidth={1.85} aria-hidden="true" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block font-ui text-[13px] font-semibold text-[#184E48] leading-snug">
+                        <span className="block font-ui text-[13px] font-semibold text-[#111111] leading-snug">
                           {label}
                         </span>
-                        <span className="block text-[11px] text-harmony-ink/80 leading-snug mt-0.5">
+                        <span className="block text-[11px] text-[#4A4A4A] leading-snug mt-0.5">
                           {description}
                         </span>
                       </span>
@@ -361,7 +361,7 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
                     <span
                       aria-hidden="true"
                       className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${
-                        enabled ? 'bg-[#22A06B]' : 'bg-emerald-900/20'
+                        enabled ? 'bg-[#41B549]' : 'bg-[#054E2E]/20'
                       }`}
                     >
                       <span
@@ -380,7 +380,7 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
               type="button"
               onClick={handleReset}
               disabled={!hasActiveSettings}
-              className="w-full font-ui inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-[#184E48]/20 bg-[#F7FBF9] hover:bg-[#EAF4EE] text-[#184E48] text-xs font-semibold transition-colors disabled:opacity-45 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#22A06B]"
+              className="w-full font-ui inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-[#DCE7DF] bg-[#F2F6F3] hover:bg-[#E5F2E7] text-[#111111] text-xs font-semibold transition-colors disabled:opacity-45 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-[#41B549]"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{labels.resetButton}</span>
@@ -393,7 +393,7 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
       <div className="relative group">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#184E48] text-white font-ui text-xs font-semibold px-3.5 py-2 shadow-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-200"
+          className="pointer-events-none absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#054E2E] text-white font-ui text-xs font-semibold px-3.5 py-2 shadow-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-200"
         >
           {labels.buttonLabel}
         </span>
@@ -406,13 +406,13 @@ export function AccessibilityWidget({ labels }: AccessibilityWidgetProps) {
           aria-controls="accessibility-panel"
           aria-label={labels.buttonLabel}
           title={labels.buttonLabel}
-          className="relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#184E48] hover:bg-[#22A06B] text-white shadow-lg flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22A06B] focus-visible:ring-offset-2"
+          className="relative w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#054E2E] hover:bg-[#41B549] text-white shadow-lg flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#41B549] focus-visible:ring-offset-2"
         >
           <AccessibilityIcon className="w-7 h-7" />
           {hasActiveSettings && (
             <span
               aria-hidden="true"
-              className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-[#22A06B] ring-2 ring-white"
+              className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-[#41B549] ring-2 ring-white"
             />
           )}
         </button>

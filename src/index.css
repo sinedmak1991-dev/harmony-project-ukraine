@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  /* Світла життєрадісна природна палітра (Fresh Emerald & Airy Mint) */
-  --color-harmony-dark: #1D5B57;          /* М'який благородний хвойно-бірюзовий (футер, темні акцентні блоки) */
-  --color-harmony-heading: #184E48;       /* Живий глибокий зелений для заголовків h1–h4 */
-  --color-harmony-primary: #22A06B;       /* Свіжий природний смарагдово-зелений (кнопки, бейджі, акценти) */
-  --color-harmony-primary-hover: #1A7F56; /* Насиченіший зелений при наведенні на кнопки */
-  --color-harmony-emerald: #22A06B;       /* Смарагдово-зелений акцент для іконок та маркерів */
-  --color-harmony-sage: #D4EFE3;          /* Світла підкладка під іконки та теги */
-  --color-harmony-cream: #F7FBF9;         /* Повітряний м'ятно-білий — основний фон сторінки */
-  --color-harmony-sand: #EAF6F0;          /* Ніжний світло-зелений для вторинних секцій */
-  --color-harmony-sky: #22A06B;           /* Свіжий світло-зелений акцент (замість блакитного) */
-  --color-harmony-sun: #E6A15C;           /* Теплий бурштин (цифри статистики, акценти у футері) */
-  --color-harmony-ink: #3A5450;           /* М'який графітово-зелений для комфортного читання тексту */
+  /* Офіційна палітра The Harmony Project (theharmonyproject.org.uk) */
+  --color-harmony-dark: #054E2E;          /* Глибокий темно-зелений (футер, темні акцентні блоки та банери) */
+  --color-harmony-dark-end: #0D663D;      /* Кінцевий тон плавного темно-зеленого градієнта */
+  --color-harmony-heading: #111111;       /* Глибокий чорний для заголовків h1–h4 */
+  --color-harmony-primary: #41B549;       /* Яскравий соковито-зелений акцент (головні кнопки, посилання, активні елементи) */
+  --color-harmony-primary-hover: #35993D; /* Насиченіший зелений при наведенні */
+  --color-harmony-emerald: #41B549;       /* Акцентний зелений для іконок та маркерів */
+  --color-harmony-sage: #EDF7EE;          /* Ніжна світло-зелена підкладка під іконки та виділення */
+  --color-harmony-cream: #FFFFFF;         /* Чистий білий — основний фон сторінки та шапки */
+  --color-harmony-sand: #F6F8F7;          /* Ультрасвітлий нейтрально-сірий фон для вторинних секцій */
+  --color-harmony-sky: #41B549;           /* Соковитий зелений акцент */
+  --color-harmony-sun: #F3C26B;           /* Теплий золотистий акцент на темно-зеленому тлі */
+  --color-harmony-ink: #4A4A4A;           /* Комфортний темно-сірий колір основного тексту */
 
   /* Типографіка */
   --font-serif: "Playfair Display", Georgia, Cambria, serif;
@@ -46,7 +47,7 @@
 
   /* Видимий фокус для доступності клавіатури (WCAG 2.1 AA) */
   :focus-visible {
-    outline: 2px solid #22A06B;
+    outline: 2px solid #41B549;
     outline-offset: 2px;
   }
 
@@ -56,10 +57,16 @@
   select:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid #22A06B;
+    outline: 2px solid #41B549;
     outline-offset: 3px;
-    box-shadow: 0 0 0 4px rgba(34, 160, 107, 0.22);
+    box-shadow: 0 0 0 4px rgba(65, 181, 73, 0.24);
   }
+}
+
+/* Фірмовий темно-зелений градієнт для темних блоків, банерів і футера */
+.bg-harmony-forest {
+  background-color: #054E2E;
+  background-image: linear-gradient(135deg, #054E2E 0%, #0A5D37 52%, #0D663D 100%);
 }
 
 /* ============================================================================
@@ -135,7 +142,7 @@
 
 .group:hover .logo-hover-organic {
   transform: scale(1.04);
-  filter: drop-shadow(0 6px 14px rgba(34, 160, 107, 0.28));
+  filter: drop-shadow(0 6px 14px rgba(65, 181, 73, 0.28));
   animation: logoBreath 2.4s ease-in-out infinite;
 }
 
@@ -204,36 +211,38 @@ html.a11y-font-130 {
 /* 2. Високий контраст */
 html.a11y-high-contrast {
   --color-harmony-cream: #FFFFFF;
-  --color-harmony-sand: #F0F7F4;
-  --color-harmony-sage: #D4F0E2;
-  --color-harmony-ink: #0B1F1C;
-  --color-harmony-heading: #062924;
-  --color-harmony-dark: #0A2723;
-  --color-harmony-primary: #147A50;
-  --color-harmony-primary-hover: #0E5E3D;
+  --color-harmony-sand: #F2F6F3;
+  --color-harmony-sage: #DCF2DF;
+  --color-harmony-ink: #111111;
+  --color-harmony-heading: #000000;
+  --color-harmony-dark: #03331E;
+  --color-harmony-primary: #257D2C;
+  --color-harmony-primary-hover: #1B6321;
 }
 
 html.a11y-high-contrast body {
   background-color: #FFFFFF;
-  color: #0B1F1C;
+  color: #111111;
 }
 
 html.a11y-high-contrast article,
 html.a11y-high-contrast input,
 html.a11y-high-contrast select,
 html.a11y-high-contrast textarea {
-  border-color: #184E48 !important;
+  border-color: #054E2E !important;
   border-width: 1.5px;
 }
 
 html.a11y-high-contrast header {
   background-color: #FFFFFF !important;
-  border-bottom: 2px solid #184E48 !important;
+  border-bottom: 2px solid #054E2E !important;
 }
 
 html.a11y-high-contrast footer,
-html.a11y-high-contrast .bg-harmony-dark {
-  background-color: #07221E !important;
+html.a11y-high-contrast .bg-harmony-dark,
+html.a11y-high-contrast .bg-harmony-forest {
+  background-color: #03331E !important;
+  background-image: none !important;
   color: #FFFFFF !important;
 }
 
@@ -241,7 +250,9 @@ html.a11y-high-contrast footer p,
 html.a11y-high-contrast footer blockquote,
 html.a11y-high-contrast footer span,
 html.a11y-high-contrast .bg-harmony-dark p,
-html.a11y-high-contrast .bg-harmony-dark div {
+html.a11y-high-contrast .bg-harmony-dark div,
+html.a11y-high-contrast .bg-harmony-forest p,
+html.a11y-high-contrast .bg-harmony-forest div {
   color: #FFFFFF;
 }
 
@@ -268,7 +279,7 @@ html.a11y-readable-font .text-justify {
 /* 4. Підсвічування посилань і кнопок */
 html.a11y-highlight-links a[href],
 html.a11y-highlight-links button {
-  outline: 2px solid #22A06B !important;
+  outline: 2px solid #41B549 !important;
   outline-offset: 2px !important;
 }
 
@@ -281,8 +292,10 @@ html.a11y-highlight-links a[href]:not([class*="rounded-full"]) {
 html.a11y-highlight-links footer a[href],
 html.a11y-highlight-links footer button,
 html.a11y-highlight-links .bg-harmony-dark a[href],
-html.a11y-highlight-links .bg-harmony-dark button {
-  outline: 2px solid #6EE7B7 !important;
+html.a11y-highlight-links .bg-harmony-dark button,
+html.a11y-highlight-links .bg-harmony-forest a[href],
+html.a11y-highlight-links .bg-harmony-forest button {
+  outline: 2px solid #86EFAC !important;
   outline-offset: 2px !important;
 }
 

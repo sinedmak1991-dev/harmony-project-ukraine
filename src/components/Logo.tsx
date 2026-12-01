@@ -7,9 +7,9 @@ interface LogoProps {
 }
 
 /**
- * Офіційний векторний логотип «The Harmony Project» (чиста англійська версія):
+ * Офіційний векторний логотип «The Harmony Project» (theharmonyproject.org.uk):
  * — Емблема «Квітка життя» (6 симетричних кіл і центральне коло у зовнішньому контурі, strokeWidth="2")
- * — Двоколірний природний градієнт (верхній лівий — глибокий бірюзово-зелений, нижній правий — трав'янисто-зелений)
+ * — Двоколірний фірмовий градієнт (#054E2E глибокий лісовий зелений → #41B549 соковитий зелений)
  * — Трирядкова назва: The / Harmony / Project
  */
 export function Logo({ variant = 'light', className = '' }: LogoProps) {
@@ -41,16 +41,16 @@ export function Logo({ variant = 'light', className = '' }: LogoProps) {
             {isDark ? (
               <>
                 <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="46%" stopColor="#ECFDF5" />
-                <stop offset="60%" stopColor="#6EE7B7" />
-                <stop offset="100%" stopColor="#34D399" />
+                <stop offset="46%" stopColor="#F2FBF3" />
+                <stop offset="60%" stopColor="#7DE284" />
+                <stop offset="100%" stopColor="#41B549" />
               </>
             ) : (
               <>
-                <stop offset="0%" stopColor="#184E48" />
-                <stop offset="46%" stopColor="#184E48" />
-                <stop offset="60%" stopColor="#479E4C" />
-                <stop offset="100%" stopColor="#22A06B" />
+                <stop offset="0%" stopColor="#054E2E" />
+                <stop offset="46%" stopColor="#054E2E" />
+                <stop offset="60%" stopColor="#41B549" />
+                <stop offset="100%" stopColor="#41B549" />
               </>
             )}
           </linearGradient>
@@ -80,21 +80,21 @@ export function Logo({ variant = 'light', className = '' }: LogoProps) {
       <span className="font-ui flex flex-col items-start justify-center leading-none">
         <span
           className={`text-[11px] sm:text-[12px] font-medium tracking-[0.02em] mb-[2px] ${
-            isDark ? 'text-emerald-50/90' : 'text-[#184E48]'
+            isDark ? 'text-white/90' : 'text-[#054E2E]'
           }`}
         >
           The
         </span>
         <span
           className={`text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] leading-[1.02] ${
-            isDark ? 'text-white' : 'text-[#184E48]'
+            isDark ? 'text-white' : 'text-[#054E2E]'
           }`}
         >
           Harmony
         </span>
         <span
           className={`text-[17px] sm:text-[19px] font-semibold tracking-[-0.015em] leading-[1.05] ${
-            isDark ? 'text-emerald-300' : 'text-[#479E4C]'
+            isDark ? 'text-[#6FE277]' : 'text-[#41B549]'
           }`}
         >
           Project

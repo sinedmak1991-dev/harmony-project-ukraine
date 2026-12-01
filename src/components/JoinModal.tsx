@@ -156,7 +156,7 @@ export function JoinModal({ isOpen, onClose, labels, errors }: JoinModalProps) {
         </button>
 
         <div className="pr-10 mb-6">
-          <p className="text-xs sm:text-sm font-medium text-[#22A06B] mb-1.5">
+          <p className="text-xs sm:text-sm font-medium text-[#41B549] mb-1.5">
             {labels.eyebrow}
           </p>
           <h3
@@ -227,7 +227,7 @@ export function JoinModal({ isOpen, onClose, labels, errors }: JoinModalProps) {
                     if (errorKey) setErrorKey(null);
                   }}
                   placeholder={labels.namePlaceholder}
-                  className="w-full px-4 py-2.5 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
                 />
               </div>
 
@@ -249,7 +249,7 @@ export function JoinModal({ isOpen, onClose, labels, errors }: JoinModalProps) {
                     if (errorKey) setErrorKey(null);
                   }}
                   placeholder={labels.emailPlaceholder}
-                  className="w-full px-4 py-2.5 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
                 />
               </div>
             </div>
@@ -269,7 +269,7 @@ export function JoinModal({ isOpen, onClose, labels, errors }: JoinModalProps) {
                   value={form.phone}
                   onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
                   placeholder={labels.phonePlaceholder}
-                  className="w-full px-4 py-2.5 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
                 />
               </div>
 
@@ -289,7 +289,7 @@ export function JoinModal({ isOpen, onClose, labels, errors }: JoinModalProps) {
                     setForm((prev) => ({ ...prev, organization: e.target.value }))
                   }
                   placeholder={labels.orgPlaceholder}
-                  className="w-full px-4 py-2.5 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 disabled:opacity-60"
                 />
               </div>
             </div>
@@ -312,7 +312,7 @@ export function JoinModal({ isOpen, onClose, labels, errors }: JoinModalProps) {
                   if (errorKey) setErrorKey(null);
                 }}
                 placeholder={labels.messagePlaceholder}
-                className="w-full px-4 py-2.5 rounded-xl border border-emerald-900/15 bg-harmony-cream/60 focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 resize-y disabled:opacity-60"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#DCE7DF] bg-[#F6F8F7] focus:bg-white focus:border-harmony-primary focus:ring-2 focus:ring-harmony-emerald/20 outline-none transition-all text-sm text-harmony-heading placeholder:text-slate-400 resize-y disabled:opacity-60"
               />
             </div>
 
