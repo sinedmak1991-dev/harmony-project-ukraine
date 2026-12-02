@@ -534,13 +534,13 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
         {
           title: 'Адаптовано для України',
           description:
-            'Повністю відповідає концепції НУШ і враховує особливості та потреби кожного регіону України.',
+            'Поєднується з програмою НУШ і враховує особливості та потреби кожного регіону України.',
           iconName: 'leaf',
         },
         {
           title: 'Підтримка вчителів',
           description:
-            'Навчаємо команди вчителів, ділимося готовими сценаріями запитів та супроводжуємо на кожному етапі.',
+            'Надаємо навчальні матеріали та практичні інструменти за запитом. Допомагаємо педагогам впроваджувати нові підходи й принципи Гармонії в освітній процес, щоб діти здобували цікавий, практичний досвід і краще пізнавали світ через взаємодію з природою.',
           iconName: 'book',
         },
         {
@@ -724,7 +724,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       eyebrow: 'Співпраця та підтримка',
       title: 'Наші партнери',
       description:
-        'Ми об’єднуємо зусилля з освітніми закладами, національними парками, природоохоронними організаціями та благодійними ініціативами задля розвитку освіти в гармонії з природою.',
+        'Ми співпрацюємо з освітніми закладами, національними парками, природоохоронними організаціями та благодійними ініціативами задля розвитку освіти в гармонії з природою.',
       placeholderText: 'Інформація про партнерів проєкту скоро з’явиться тут',
       ctaButton: 'Стати партнером',
     },
@@ -816,9 +816,9 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       ],
       description:
         'Новий спосіб пізнавати світ і навчатися у природи — поєднуючи цінності, дослідницькі запити та практичну турботу про довкілля й спільноту.',
-      communityTitle: 'Спільнота для практики',
+      communityTitle: 'Спільнота освітньої співпраці',
       communityDescription:
-        'Відкриті до співпраці зі школами, педагогами та освітніми ініціативами України. Разом формуємо освіту 21 століття, вкорінену в принципах природи.',
+        'Запрошуємо до співпраці школи, педагогів та освітні ініціативи з усієї України. Об’єднуємо зусилля, обмінюємося досвідом і створюємо нові освітні можливості, розвиваючи освіту на основі принципів гармонії та взаємозв’язку всього живого.',
       contactButton: 'Зв’язатися з нами',
       copyright: '© 2026 Проєкт «Гармонія» (The Harmony Project). Усі права захищено.',
       navAriaLabel: 'Навігація у футері',
@@ -1010,13 +1010,13 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
         {
           title: 'Adapted for Ukraine',
           description:
-            'Fully aligned with the New Ukrainian School (NUS) framework and tailored to the unique needs of every region.',
+            'Integrates with the New Ukrainian School (NUS) program and takes into account the characteristics and needs of every region of Ukraine.',
           iconName: 'leaf',
         },
         {
           title: 'Teacher Support',
           description:
-            'We train teaching teams, share ready-to-use enquiry plans, and provide ongoing mentoring at every step.',
+            'We provide teaching materials and practical tools upon request. We help educators integrate new approaches and the principles of Harmony into the learning process so that children gain engaging, hands-on experience and better understand the world through interaction with nature.',
           iconName: 'book',
         },
         {
@@ -1206,7 +1206,7 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       eyebrow: 'Collaboration & Support',
       title: 'Our Partners',
       description:
-        'We join forces with educational institutions, national parks, nature conservation organizations, and charitable initiatives to advance education in harmony with nature.',
+        'We collaborate with educational institutions, national parks, nature conservation organizations, and charitable initiatives to advance education in harmony with nature.',
       placeholderText: 'Information about our project partners will appear here soon',
       ctaButton: 'Become a Partner',
     },
@@ -1296,9 +1296,9 @@ export const SITE_CONTENT: Record<Language, SiteContent> = {
       ],
       description:
         'A new way of learning from Nature — uniting values, enquiries of learning, and practical care for our environment and community.',
-      communityTitle: 'A Community of Practice',
+      communityTitle: 'Educational Collaboration Community',
       communityDescription:
-        'Open to collaborating with schools, educators, and educational initiatives across Ukraine. Together we shape 21st-century education rooted in the principles of Nature.',
+        'We invite schools, educators, and educational initiatives from across Ukraine to collaborate. We join forces, share experience, and create new educational opportunities by developing education rooted in the principles of harmony and the interconnectedness of all life.',
       contactButton: 'Contact Us',
       copyright: '© 2026 The Harmony Project. All rights reserved.',
       navAriaLabel: 'Footer navigation',
